@@ -48,6 +48,29 @@ int array_delete(int** ptr2ptr, int* len, int idx){
 	return 0;
 }
 int array_alg(int** ptr2ptr, int* len){
+	// прикол с сортировкой
+	// realloc
+	//
+	int* ptr = *ptr2ptr;
+	int count = 0;
+	for (int i=0;i<*len;i++) if (ptr[i]%9==0) count+=1;
+	
+	int* newptr = (int*) malloc(count*sizeof(int));
+	if (newptr==NULL) return 1;
+
+	int i = 0;
+	int j = 0;
+
+	while (i<*len){
+		if (ptr[i]%9==0){
+			newptr[j] = ptr[i];
+			j+=1;
+		}
+		i+=1;
+	}
+	*len = count;
+	*ptr2ptr = newptr;
+	free(ptr);
 	return 0;
 }
 
