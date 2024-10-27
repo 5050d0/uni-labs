@@ -4,7 +4,8 @@ int read_int_limited(int* n,int lowerlimit, int upperlimit){
 	int code;
 	int status = -1;
 	while ( ((status!=0)&(status!=3)) ){
-		code = scanf("%d",n)&&(getchar()=='\n');
+		code = scanf("%d",n);
+		if (getchar()!='\n' && code != EOF) code=0;
 		switch (code) {
 			case EOF:
 				status = 3;
