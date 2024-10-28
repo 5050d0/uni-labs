@@ -15,13 +15,8 @@ int array_insert(int** ptr2ptr, int* len, int idx, int val){
 
 
 
-	int* newptr = (int*) malloc((*len + 1)*sizeof(int));
-	if (newptr == NULL) return 1;
-	for (int i=0; i< *len; i++){
-		newptr[i] = (*ptr2ptr)[i];
-	}
-	free(*ptr2ptr);
-	*ptr2ptr = newptr;
+	*ptr2ptr = (int*) realloc(*ptr2ptr,(*len + 1)*sizeof(int));
+	if (*ptr2ptr == NULL) return 1;
 	int* ptr = *ptr2ptr;
 
 	int i = *len -1;
@@ -34,16 +29,15 @@ int array_insert(int** ptr2ptr, int* len, int idx, int val){
 	return 0;
 }
 int array_delete(int** ptr2ptr, int* len, int idx){
-	int* newptr = (int*) malloc(((*len) -1)*sizeof(int));
-	if (newptr == NULL) return 1;
 	int* ptr = *ptr2ptr;
-	int i=0;
-	while (i<*len-1){
-		newptr[i] = ptr[i+(i>=idx)];
+	int i=idx;
+	while (i<*len -1){
+		ptr[i] = ptr[i+1];
 		i+=1;
 	}
-	*ptr2ptr = newptr;
-	free(ptr);
+
+	*ptr2ptr = (int*)realloc(*ptr2ptr,sizeof(int)*(*len -1));
+	if (*ptr2ptr == NULL) return 1;
 	*len -=1;
 	return 0;
 }
