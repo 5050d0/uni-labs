@@ -1,0 +1,43 @@
+#include <stdio.h>
+
+int intsort(int);
+int main(){
+    int a;
+    if (!(scanf("%d",&a)==1)){
+        printf("Ввод некоректен!\n");
+        return 1;
+    }
+    a = intsort(a);
+    printf("%d\n",a);
+    return 0;
+}
+int intsort(int x){
+    int ans = 0;
+    int bol;
+    int currpow = 1;
+    int neg = x<0;
+    int tempx;
+    int digit = 9*(neg);
+    if (neg) x = -x;
+
+    while (((neg)&&(digit>=0)) || ((!neg)&&(digit <10))) { 
+        tempx=x;
+        while (tempx) {
+            if ((tempx%10 == digit) && !(neg && (digit==0) )){
+                ans += digit*currpow;
+                bol = digit*currpow;
+                if (((bol/currpow)!=digit)||(!neg && (ans<0))){ 
+                    printf("Ошибка! Результат алгоритма больше чем int_max!\n");
+                    return -1;
+
+                }
+                currpow *= 10;
+            }
+            tempx/=10;
+        }
+        if (neg) digit--;
+        else digit++;
+    }
+    if (neg) ans = -ans;
+    return ans;
+}
