@@ -20,45 +20,40 @@ int main(){
 		if (read_int_limited(&status,1,6) == 3) status = 6;
 		switch (status){
 			case 1:
-				if (ok(initialize(&ptr,&len)) != 0){
-					status = 6;
-					continue;
-				}
+				status = ok(initialize(&ptr,&len));
 				break;
 			case 2:
-				if (ok(insert(&ptr,&len)) != 0){
-					status = 6;
-					continue;
-				}
+				status =ok(insert(&ptr,&len));
 				break;
 			case 3:
-				if (ok(delete(&ptr,&len)) != 0){
-					status = 6;
-					continue;
-				}
+				status = ok(delete(&ptr,&len));
 				break;
 			case 4:
-				if (ok(array_alg(&ptr,&len)) != 0){
-					status = 6;
-					continue;
-				}
+				status = ok(array_alg(&ptr,&len));
 				break;
 			case 5: 
 				break;
 			default:
 				status = 6;
-				continue;
-			
+				break;	
 		}
-
-		array_print(&ptr,&len);
-
+		
+		
+		if (status != 6) array_print(&ptr,&len);
 	}
 	free(ptr);	
 	return 0;
 }
 int ok(int code){ // Коды 0 - ок, 1 - ошибка, 2 - тихон прекращение работы(EOF)
-	if (code==1)	printf("Ошибка! Прекращаем работу программы...\n");
+	switch (code) {
+		case 1:
+			printf("Ошибка! Прекращаем работу программы...\n");
+			code = 6;
+			break;
+		case 2:
+			code =6;
+			break;
+		}
 	return code;
 
 }
@@ -91,6 +86,4 @@ int delete(int** ptr2ptr, int* len){
 	if (read_int_limited(&idx,0,*len-1)!=0) return 2;
 
 	return array_delete(ptr2ptr, len, idx);
-
-
 }

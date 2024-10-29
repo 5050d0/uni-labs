@@ -1,3 +1,3 @@
 #!/bin/bash
 gcc -o runprog.a -Wpedantic -Wall -Wextra main.c input.c array.c -g -O0
-./runprog.a
+valgrind ./runprog.a
