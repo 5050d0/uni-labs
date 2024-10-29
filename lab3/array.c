@@ -9,7 +9,7 @@ int array_initialize(int** ptr2ptr,int* len){
 	*ptr2ptr = ptr;
 	if (ptr == NULL) return 1;
 	for (int i =0; i<*len; i++){
-		if (read_int(&ptr[i]) != 0) return 2;
+		if (read_int(ptr + i) != 0) return 2;
 	}
 	return 0;
 }
@@ -50,21 +50,6 @@ int array_alg(int** ptr2ptr, int* len){
 	
 	int* nineptr = (int*) malloc(count*sizeof(int));
 	if (nineptr==NULL) return 1;
-	/*
-	int j=0;
-	int i=0;
-	while (i<*len){ //Доделать
-		if (ptr[i]%9==0) {
-			newptr[j] = ptr[i];
-			j+=1;
-			for (int k =i; k<*len-1;k++) {
-				ptr[k] = ptr[k+1];
-			}
-			*len -=1;
-		} else{
-		i+=1;}	
-	}
-	*/
 
 	int j =0; int k = 0;
 	for (int i=0; i<*len;i++){
@@ -77,13 +62,19 @@ int array_alg(int** ptr2ptr, int* len){
 			k+=1;
 		}
 	}
-	
+	*len -= count;	
 
 	array_print(&nineptr,&count);
-	if (*len >0) *ptr2ptr = (int*) realloc(*ptr2ptr,sizeof(int)*(*len)); // Если *len=0, то realloc может не сработать не некоторых имплементациях C
-	else *ptr2ptr = (int*) malloc(0);
-	if (*ptr2ptr == NULL) return 1;
+		
+	if (*len >0){
+		*ptr2ptr = (int*) realloc(*ptr2ptr,sizeof(int)*(*len)); // Если *len=0, то realloc может не сработать не некоторых имплементациях C
+		if (*ptr2ptr == NULL) return 1;
+	}else {
+		free(*ptr2ptr);
+		*ptr2ptr = NULL;
+	}
 	free(nineptr);
+	
 	return 0;
 }
 
