@@ -29,7 +29,7 @@ int main(){
 				status = ok(delete(&ptr,&len));
 				break;
 			case 4:
-				status = ok(array_alg(&ptr,&len));
+				status = ok(alg(&ptr,&len));
 				break;
 			case 5: 
 				break;
@@ -39,7 +39,7 @@ int main(){
 		}
 		
 		
-		if (status != 6) array_print(&ptr,&len);
+		if (status != 6) array_print(ptr,len);
 	}
 	free(ptr);	
 	return 0;
@@ -77,7 +77,7 @@ int insert(int** ptr2ptr, int*len){
 
 }
 int delete(int** ptr2ptr, int* len){
-	if (*len<0){
+	if (*len==0){
 		printf("Невозможно удалить элемент из пустого массива!\n");
 		return 0;
 	}
@@ -86,4 +86,22 @@ int delete(int** ptr2ptr, int* len){
 	if (read_int_limited(&idx,0,*len-1)!=0) return 2;
 
 	return array_delete(ptr2ptr, len, idx);
+}
+int alg(int** ptr2ptr, int* len){
+	int* nineptr = NULL;
+	int ninecount = 0;
+	array_alg(ptr2ptr, len,&nineptr, &ninecount);
+	array_print(nineptr,ninecount);
+	array_print(*ptr2ptr,*len);
+	printf("Выберите массив, с которым продолжить работу:\n1.Исходный\n2.Новый\n");
+	int t = 0;
+	if (read_int_limited(&t,1,2)!=0) return 2;
+	if (t==2){
+		free(*ptr2ptr);
+		*ptr2ptr = nineptr;
+		*len = ninecount;
+	} else{
+		free(nineptr);
+	}
+	return 0;
 }
