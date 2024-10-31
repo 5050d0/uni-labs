@@ -31,7 +31,8 @@ int read_double_limited(double* n, double lowerlimit, double upperlimit){
 	int code;
 	int status = -1;
 	while ( ((status!=0)&(status!=3)) ){
-		code = scanf("%lf",n)&&(getchar()=='\n');
+		code = scanf("%lf",n);
+		if (getchar()!='\n' && code != EOF) code=0;
 		switch (code) {
 			case EOF:
 				status = 3;
@@ -58,7 +59,8 @@ int read_double_limited_nonzero(double* n, double lowerlimit, double upperlimit)
 	int code;
 	int status = -1;
 	while ( ((status!=0)&(status!=3)) ){
-		code = scanf("%lf",n)&&(getchar()=='\n');
+		code = scanf("%lf",n);
+		if (getchar()!='\n' && code != EOF) code=0;
 		switch (code) {
 			case EOF:
 				status = 3;
