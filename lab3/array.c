@@ -82,7 +82,7 @@ int array_alg(int** ptr2ptr, int* len, int **returnptr, int* count){
 	return 0;
 }
 
-int array_print(int* ptr, int len){
+int array_print(const int* ptr, int len){
 	printf("Массив: [");
 	for (int i =0; i<len; i++){
 		printf("%d",ptr[i]);
