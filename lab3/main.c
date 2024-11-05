@@ -52,6 +52,5 @@ int ok(int code){ // Коды 0 - ок, 1 - ошибка, 2 - тихон пре�
 			break;
 		}
 	return code;
-
 }
 

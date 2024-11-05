@@ -3,7 +3,6 @@
 #include <stdio.h>
 
 int array_initialize(int** ptr2ptr,int* len){
-	if (*len<0) return 1;
 	free(*ptr2ptr);
 	int* ptr = (int*) malloc(sizeof(int) * (*len));
 	*ptr2ptr = ptr;
@@ -31,8 +30,7 @@ int array_insert(int** ptr2ptr, int* len, int idx, int val){
 	return 0;
 }
 int array_delete(int** ptr2ptr, int* len, int idx){
-	if (*len ==0) return 1; // Если пустой то ничего не делаем
-	if ((idx > *len -1) || (idx < 0)) return 1;
+	if ((*len==0)(idx > *len -1) || (idx < 0)) return 1;
 	int* ptr = *ptr2ptr;
 	int i=idx;
 	while (i<*len -1){
