@@ -12,6 +12,7 @@ int main(){
 	return 0;
 }
 int intsort(int x){
+	//int ir = 0;
 	int ans = 0;
 	int bol;
 	int currpow = 1;
@@ -21,9 +22,13 @@ int intsort(int x){
 	int digit = 9*(neg); // Для положительных x цикл идёт от 0 до 9, для отрицательных от 9 до 0
 	if (neg) x = -x;
 
+	
+	
 	while (((neg)&&(digit>=0)) || ((!neg)&&(digit <10))) { 
 		tempx=x;
 		while (tempx) {
+	     // printf("%d & %d & %d & %d & %d & %d & %d & %d \\\\\n ",ir, x, neg, tempx, digit, currpow, bol, ans); ir+=1;
+			 //	printf("\\hline\n");
 			if ((tempx%10 == digit) && !(neg && (digit==0) )){
 				ans += digit*currpow;
 				bol = digit*currpow;//Не уверен почему работает с отдельной переменной, но не всё в if-е, оптимизации компилятора?
