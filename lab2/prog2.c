@@ -27,6 +27,7 @@ double ryad_precise(double precision, double x, int* n){
 		delta*= k*(*n)*(*n)/(2*(*n)+1)/(2*(*n)+2);
 		//printf("%d - %.30lf\n",*n,delta);
 		summ += delta;
+		printf("%d & %.5lf &  %.5lf & %.5lf & %.5lf \\\\\n",*n,k,delta,precision,summ);
 		*n +=1;
 	}
 	return summ;
