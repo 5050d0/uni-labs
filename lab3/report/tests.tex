@@ -1,0 +1,50 @@
+\section{Описание тестовых примеров}
+
+\begin{table}[H]
+  \centering
+  \begin{tabular}{|| c | c | c | c ||}
+    \hline
+    Исходный массив \texttt{x} & Значение \texttt{val} & Значение \texttt{idx} & Изменённый массив\\
+    \hline\hline
+    [1, 2, 3]  & 0 & 0 & [0, 1, 2, 3] \\
+    \hline
+    [1, 2, 3]  & -323 & 232 & [1, 2, 3, -323] \\
+    \hline
+    [1, 2, 4, 5]  & 3 & 2 & [1, 2, 3, 4, 5] \\
+	\hline 
+  \end{tabular}
+  \caption{Тестовые примеры для вставки элемента в массив}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \begin{tabular}{|| c | c | c ||}
+    \hline
+    Исходный массив \texttt{x} & Значение \texttt{idx} & Изменённый массив\\
+    \hline\hline
+    [1, 2, 3] & 0 & [2, 3] \\
+    \hline
+    [1] & 0 & [] \\
+    \hline
+    [1, 2, 4, 5] & 2 & [1, 2, 5] \\
+	\hline 
+  \end{tabular}
+  \caption{Тестовые примеры для удаления элемента из массива}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \begin{tabular}{|| c | c | c ||}
+    \hline
+    Исходный массив \texttt{x} & Новый массив & Изменённый массив\\
+    \hline\hline
+    [1, 2, 3] & [] & [1, 2, 3] \\
+    \hline
+    [3,9,27,81] & [9, 27, 81] & [3] \\
+    \hline
+    [-900, 0, 4, -899, 323] & [-900, 0] & [4, -899, 323] \\
+	\hline 
+  \end{tabular}
+  \caption{Тестовые примеры для удаления элемента из массива}
+\end{table}
+
