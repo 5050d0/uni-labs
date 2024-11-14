@@ -8,7 +8,7 @@
 
 #define DELIM L"\t z"
 
-typedef enum { OK = 0, ERR_MEM = 1 } code;
+typedef enum { OK = 0, ERR_MEM = 1, ERR_USR = 2 } code;
 
 code process(const wchar_t *, wchar_t **);
 int main() {
@@ -23,8 +23,7 @@ int main() {
       wprintf(L"Ошибка!🤡");
       return 1;
     };
-    wprintf(L"\"%ls\"\n", line);
-    wprintf(L"\"%ls\"\n", result);
+    wprintf(L"Результат: \"%ls\"\n", result);
     free(result); // result = NULL;
     free(line);   // line = NULL;
 
@@ -34,7 +33,28 @@ int main() {
   return 0;
 }
 
+code ok(code n) {
+  switch (n) {
+  case OK:
+    break;
+  case ERR_MEM:
+    wprintf(L"Ошибка памяти!");
+    break;
+  case ERR_USR:
+    wprintf(L"Ошибка!");
+    break;
+  }
+}
+
 code process(const wchar_t *line, wchar_t **r) {
+
+  if (wcslen(line) == 0) {
+    *r = realloc(*r, sizeof(wchar_t));
+    if (*r == NULL)
+      return ERR_MEM;
+    *r[0] = L'\0';
+    return OK;
+  }
 
   wchar_t *state;
   wchar_t *result = *r;
