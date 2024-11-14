@@ -33,6 +33,7 @@ int main(){
         
         line = readwline(L"Введите строку:");
     }
+    wprintf(L"\n");
     return 0;
 }
 
@@ -48,7 +49,6 @@ code process(const wchar_t* line, wchar_t** r){
     wchar_t* word = wcstok(newline, DELIM, &state);
     while (word != NULL){
         len = wcslen(word);
-        wprintf(L"%ls %d\n",word,len);
         memcpy(result+i, word, len*sizeof(wchar_t));
         i+=len+1;
         result[i-1] = L' ';    
