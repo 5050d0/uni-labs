@@ -9,21 +9,24 @@
 #define DELIM L"\t z"
 
 typedef enum { OK = 0, ERR_MEM = 1, ERR_USR = 2 } code;
-
+code ok(code);
 code process(const wchar_t *, wchar_t **);
 int main() {
   setlocale(LC_ALL, "");
 
-  wchar_t *line = readwline(L"⚡⚡⚡Введите строку:");
+  wchar_t *line = readwline(L"Введите строку:");
   wchar_t *result;
 
   while (line != NULL) {
     result = malloc((wcslen(line) + 1) * sizeof(wchar_t));
-    if (process(line, &result) != OK) {
-      wprintf(L"Ошибка!🤡");
+    if (result == NULL) {
+      ok(ERR_MEM);
       return 1;
-    };
-    wprintf(L"Результат: \"%ls\"\n", result);
+    }
+    if (ok(process(line, &result)) != OK)
+      return 1;
+
+    wprintf(L"Результат:    \"%ls\"\n", result);
     free(result); // result = NULL;
     free(line);   // line = NULL;
 
@@ -44,6 +47,7 @@ code ok(code n) {
     wprintf(L"Ошибка!");
     break;
   }
+  return n;
 }
 
 code process(const wchar_t *line, wchar_t **r) {
