@@ -11,6 +11,7 @@
 typedef enum { OK = 0, ERR_MEM = 1, ERR_USR = 2 } code;
 code ok(code);
 code process(const wchar_t *, wchar_t **);
+
 int main() {
   setlocale(LC_ALL, "");
 
