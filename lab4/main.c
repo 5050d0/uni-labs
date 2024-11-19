@@ -10,7 +10,7 @@
 typedef enum { OK = 0, ERR_MEM = 1, ERR_USR = 2 } code;
 
 code ok(code);
-code process(const wchar_t *, wchar_t **);
+wchar_t *process(const wchar_t *);
 
 int main() {
   setlocale(LC_ALL, "");
@@ -19,13 +19,11 @@ int main() {
   wchar_t *result;
 
   while (line != NULL) {
-    result = malloc((wcslen(line) + 1) * sizeof(wchar_t));
+    result = process(line);
     if (result == NULL) {
       ok(ERR_MEM);
       return 1;
     }
-    if (ok(process(line, &result)) != OK)
-      return 1;
 
     wprintf(L"Результат:    \"%ls\"\n", result);
     free(result); // result = NULL;
@@ -51,21 +49,17 @@ code ok(code n) {
   return n;
 }
 
-code process(const wchar_t *line, wchar_t **r) {
+wchar_t *process(const wchar_t *line) {
 
   if (wcslen(line) == 0) {
-    *r = realloc(*r, sizeof(wchar_t));
-    if (*r == NULL)
-      return ERR_MEM;
-    *r[0] = L'\0';
-    return OK;
+    return calloc(1, sizeof(wchar_t));
   }
 
   wchar_t *state;
-  wchar_t *result = *r;
+  wchar_t *result = malloc((wcslen(line) + 1) * sizeof(wchar_t));
   wchar_t *newline = wcsdup(line);
-  if (newline == NULL)
-    return ERR_MEM;
+  if (newline == NULL || result == NULL)
+    return NULL;
 
   int left = 0;
   int wordlen;
@@ -91,17 +85,11 @@ code process(const wchar_t *line, wchar_t **r) {
   if (left > 0) {
     result[left - 1] = L'\0';
     result = realloc(result, left * sizeof(wchar_t));
-  }
-
-  else {
+  } else {
     result = realloc(result, sizeof(wchar_t));
     result[0] = L'\0';
   }
 
-  if (result == NULL)
-    return ERR_MEM;
   free(newline);
-  *r = result;
-
-  return OK;
+  return result;
 }
