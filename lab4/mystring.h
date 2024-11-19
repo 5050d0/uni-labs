@@ -1,5 +1,5 @@
-#ifndef my_array_h
-#define my_array_h
+#ifndef my_string_h
+#define my_string_h
 
 #include <stdlib.h>
 
