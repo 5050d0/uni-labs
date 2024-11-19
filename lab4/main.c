@@ -5,9 +5,10 @@
 
 #include "readwline.h"
 
-#define DELIM L"\t z"
+#define DELIM L"\t "
 
 typedef enum { OK = 0, ERR_MEM = 1, ERR_USR = 2 } code;
+
 code ok(code);
 code process(const wchar_t *, wchar_t **);
 
@@ -87,9 +88,16 @@ code process(const wchar_t *line, wchar_t **r) {
     left += 1;
     word = wcstok(NULL, DELIM, &state);
   }
-  result[left - 1] = L'\0';
+  if (left > 0) {
+    result[left - 1] = L'\0';
+    result = realloc(result, left * sizeof(wchar_t));
+  }
 
-  result = realloc(result, left * sizeof(wchar_t));
+  else {
+    result = realloc(result, sizeof(wchar_t));
+    result[0] = L'\0';
+  }
+
   if (result == NULL)
     return ERR_MEM;
   free(newline);
