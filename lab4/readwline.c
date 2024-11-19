@@ -1,6 +1,5 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 #include <wchar.h>
 
 wchar_t *readwline(const wchar_t *ps) {
@@ -20,7 +19,7 @@ wchar_t *readwline(const wchar_t *ps) {
       int chunk_len = wcslen(buf);
       int str_len = len + chunk_len;
       res = realloc(res, (str_len + 1) * sizeof(wchar_t));
-      memcpy(res + len, buf, chunk_len * sizeof(wchar_t));
+      wmemcpy(res + len, buf, chunk_len);
       len += chunk_len;
     } else {
       wscanf(L"%*c");
