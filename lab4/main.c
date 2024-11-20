@@ -3,6 +3,10 @@
 #include <stdlib.h>
 #include <wchar.h>
 
+#ifdef my_funcs
+#include "mywchar.h"
+#endif
+
 #include "readwline.h"
 
 #define DELIM L"\t "
@@ -14,6 +18,13 @@ wchar_t *process(const wchar_t *);
 
 int main() {
   setlocale(LC_ALL, "");
+
+#ifdef my_funcs
+  wprintf(L"Собственная реализация функций\n");
+#endif
+#ifdef debug
+  wprintf(L"Debug\n");
+#endif
 
   wchar_t *line = readwline(L"Введите строку:");
   wchar_t *result;
@@ -54,21 +65,40 @@ wchar_t *process(const wchar_t *line) {
   if (wcslen(line) == 0) {
     return calloc(1, sizeof(wchar_t));
   }
+#ifdef my_funcs
+  size_t len = mywcslen(line);
+#else
+  size_t len = wcslen(line);
+#endif
 
-  wchar_t *state;
-  wchar_t *result = malloc((wcslen(line) + 1) * sizeof(wchar_t));
+  wchar_t *state = NULL;
+  wchar_t *result = malloc((len + 1) * sizeof(wchar_t));
+
+#ifdef my_funcs
+  wchar_t *newline = mywcsdup(line);
+#else
   wchar_t *newline = wcsdup(line);
+#endif
+
   if (newline == NULL || result == NULL)
     return NULL;
 
   int left = 0;
   int wordlen;
-  int right = wcslen(newline) - 1;
+  int right = len - 1;
+  wchar_t *word;
+#ifdef my_funcs
+  word = mywcstok(newline, DELIM, &state);
+#else
+  word = wcstok(newline, DELIM, &state);
+#endif
 
-  wchar_t *word = wcstok(newline, DELIM, &state);
   while (word != NULL) {
+#ifdef my_funcs
+    wordlen = mywcslen(word);
+#else
     wordlen = wcslen(word);
-
+#endif
     for (int k = 0; k < wordlen; k++) {
       while ((line[right] == L' ') | (line[right] == L'\t')) {
         right -= 1;
@@ -80,7 +110,12 @@ wchar_t *process(const wchar_t *line) {
 
     result[left] = L' ';
     left += 1;
+
+#ifdef my_funcs
+    word = mywcstok(NULL, DELIM, &state);
+#else
     word = wcstok(NULL, DELIM, &state);
+#endif
   }
   if (left > 0) {
     result[left - 1] = L'\0';
