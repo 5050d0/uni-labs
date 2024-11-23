@@ -1,3 +1,4 @@
+#define wf wcsnlen
 #include <locale.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -28,7 +29,7 @@ int main() {
 
   wchar_t *line = readwline(L"Введите строку:");
   wchar_t *result;
-
+  wf(line, 100);
   while (line != NULL) {
     result = process(line);
     if (result == NULL) {

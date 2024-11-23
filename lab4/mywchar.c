@@ -11,13 +11,15 @@ wchar_t *mywmemcpy(wchar_t *dest, const wchar_t *src, size_t n) {
 }
 
 wchar_t *mywcstok(wchar_t *wcs, const wchar_t *delim, wchar_t **ptr) {
-  wchar_t *str = *ptr;
-  wchar_t *laststart = str;
+  wchar_t *str;
+  wchar_t *laststart;
 
   if (wcs != NULL) {
     str = wcs;
     laststart = wcs;
   } else {
+    str = *ptr;
+    laststart = str;
     if (*ptr == NULL) {
       return NULL;
     }
