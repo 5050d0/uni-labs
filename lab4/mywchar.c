@@ -1,4 +1,5 @@
 #include <stdlib.h>
+#include <wchar.h>
 
 wchar_t *mywmemcpy(wchar_t *, const wchar_t *, size_t);
 size_t mywcslen(const wchar_t *);
@@ -34,7 +35,6 @@ wchar_t *mywcstok(wchar_t *wcs, const wchar_t *delim, wchar_t **ptr) {
     while (delim[j] != L'\0') {
       if (delim[j] == str[i]) {
         str_i_in_delim = 1;
-        break;
       }
       j++;
     }
@@ -44,7 +44,7 @@ wchar_t *mywcstok(wchar_t *wcs, const wchar_t *delim, wchar_t **ptr) {
       } else {
         flag = 1;
         str[i] = L'\0';
-        break;
+        i -= 1; // алг закончился
       }
     }
 
@@ -52,13 +52,12 @@ wchar_t *mywcstok(wchar_t *wcs, const wchar_t *delim, wchar_t **ptr) {
     i++;
   }
 
-  *ptr = i + str + 1;
   if (flag) {
-    return laststart;
+    *ptr = i + str + 1;
   } else {
     *ptr = NULL;
-    return laststart;
   }
+  return laststart;
 }
 size_t mywcslen(const wchar_t *str) {
   size_t i = 0;
