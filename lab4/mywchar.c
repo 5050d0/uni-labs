@@ -26,7 +26,11 @@ wchar_t *mywcstok(wchar_t *wcs, const wchar_t *delim, wchar_t **ptr) {
     }
   }
   char flag = 0;
-  size_t j, str_i_in_delim;
+  char str_i_in_delim;
+  char empty = 1;
+
+  size_t j;
+
   size_t i = 0;
   size_t prev = 1;
   while (str[i] != L'\0') {
@@ -46,7 +50,9 @@ wchar_t *mywcstok(wchar_t *wcs, const wchar_t *delim, wchar_t **ptr) {
         str[i] = L'\0';
         i -= 1; // алг закончился
       }
-    }
+
+    } else
+      empty = 0;
 
     prev = str_i_in_delim;
     i++;
@@ -57,6 +63,8 @@ wchar_t *mywcstok(wchar_t *wcs, const wchar_t *delim, wchar_t **ptr) {
   } else {
     *ptr = NULL;
   }
+  if (empty)
+    return NULL;
   return laststart;
 }
 size_t mywcslen(const wchar_t *str) {

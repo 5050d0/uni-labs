@@ -33,29 +33,25 @@ int main() {
 
   wchar_t *line = readwline(L"Введите строку:");
   wchar_t *result;
-#if speedtest
-  clock_t time = clock();
-#endif
 
   while (line != NULL) {
+#if speedtest
+    clock_t time = clock();
+#endif
     result = process(line);
-    if (result == NULL) {
-      ok(ERR_MEM);
-      return 1;
-    }
 #if speedtest
     wprintf(L"Время: %ld\n", (clock() - time));
 #else
     wprintf(L"Результат:    \"%ls\"\n", result);
 #endif
+    if (result == NULL) {
+      ok(ERR_MEM);
+      return 1;
+    }
 
     free(result); // result = NULL;
     free(line);   // line = NULL;
     line = readwline(L"Введите строку:");
-
-#if speedtest
-    time = clock();
-#endif
   }
   wprintf(L"\n");
   return 0;
