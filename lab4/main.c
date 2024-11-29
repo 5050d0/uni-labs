@@ -31,7 +31,11 @@ int main() {
   wprintf(L"Debug\n");
 #endif
 
+#if speedtest
+  wchar_t *line = readwline(L"");
+#else
   wchar_t *line = readwline(L"Введите строку:");
+#endif
   wchar_t *result;
 
   while (line != NULL) {
@@ -40,18 +44,22 @@ int main() {
 #endif
     result = process(line);
 #if speedtest
-    wprintf(L"Время: %ld\n", (clock() - time));
-#else
-    wprintf(L"Результат:    \"%ls\"\n", result);
+    wprintf(L"%lf\n", (double)(clock() - time) / CLOCKS_PER_SEC);
 #endif
     if (result == NULL) {
       ok(ERR_MEM);
       return 1;
     }
-
+#if !speedtest
+    wprintf(L"Результат:    \"%ls\"\n", result);
+#endif
     free(result); // result = NULL;
     free(line);   // line = NULL;
+#if speedtest
+    line = readwline(L"");
+#else
     line = readwline(L"Введите строку:");
+#endif
   }
   wprintf(L"\n");
   return 0;
