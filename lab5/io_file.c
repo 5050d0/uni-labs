@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <threads.h>
 
 status scan_file_text(record **ptr, int *size_t, char *filename) {
   FILE *f = fopen(filename, "r");
@@ -17,43 +18,44 @@ status write_file_text(record *array, size_t len, char *filename) {
   return STATUS_OK;
 }
 status scan_file_bin(record **ptr, size_t *len, char *filename) {
-  size_t mem = 0;
-  size_t count_buf = 1;
   FILE *f = fopen(filename, "r");
   size_t n;
   if (fread(&n, sizeof(size_t), 1, f) != 1)
     return STATUS_ERR;
 
-  *ptr = malloc(sizeof(record) * n);
+  *ptr = malloc(sizeof(record *) * n);
   if (*ptr == NULL)
     return STATUS_ERR;
 
   for (size_t i = 0; i < n; i++) {
-    record *currecord = ptr[i];
-    size_t t;
-    if (fread(&t, sizeof(size_t), 1, f) != sizeof(size_t))
-      return STATUS_ERR;
-
-    if (t - sizeof(size_t) * 2 > count_buf * BUFSIZ - mem) {
-      count_buf += 1;
-      *ptr = realloc(*ptr, count_buf * BUFSIZ);
-      if (*ptr == NULL)
-        return STATUS_ERR;
-    }
-    mem -= t - sizeof(size_t) * 2;
+    record currrecord;
 
     size_t *sizes = malloc(sizeof(size_t) * 3);
     if (sizes == NULL)
       return STATUS_ERR;
 
-    if (fread(&sizes, sizeof(size_t), 3, f) != 3)
+    if (fread(sizes, sizeof(size_t), 3, f) != 3)
       return STATUS_ERR;
-    record *currrecord = ptr[i];
-    currrecord->stress = sizes[0];
+    printf("\n%p\n", sizes);
+    currrecord.stress = sizes[0];
 
     size_t wordlen = sizes[1];
     size_t meaninglen = sizes[2];
     free(sizes);
+
+    char *word = malloc(wordlen * sizeof(char));
+    char *meaning = malloc(meaninglen * sizeof(char));
+    if ((word == NULL) || (meaning == NULL))
+      return STATUS_ERR;
+    if (fread(word, sizeof(char), wordlen, f) != wordlen)
+      return STATUS_ERR;
+    if (fread(word, sizeof(char), meaninglen, f) != meaninglen)
+      return STATUS_ERR;
+    // todo: valid
+    currrecord.meaning = meaning;
+    currrecord.word = word;
+
+    ptr[i] = &currrecord;
   }
 
   return STATUS_OK;
