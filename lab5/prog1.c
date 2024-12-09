@@ -18,8 +18,13 @@ int main(int argc, char *argv[]) {
   printf("word:%s\ndesc:%s\nstress:%d\nlen:%d\n", array[0].word,
          array[0].meaning, array[0].stress, len);
 
-  //  if (write_record_array(opts.dst, opts.dst_file, array, len) != STATUS_OK)
-  //  return 1;
+  if (write_record_array(opts.dst, opts.dst_file, array, len) != STATUS_OK)
+    return 1;
+
+  for (int i = 0; i < len; i++) {
+    free(array[i].meaning);
+    free(array[i].word);
+  }
   free(array);
   return 0;
 }

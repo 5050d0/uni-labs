@@ -1,6 +1,7 @@
 #include "io.h"
 #include "defines.h"
-#include "input.h"
+#include "io_file.h"
+#include "io_std.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -96,54 +97,34 @@ status read_record_array(src source, char *filename, record **ptr, int *len) {
   int n;
   switch (source) {
   case FROM_STDIN:
-    printf("Enter the number of elements:");
-    if (read_int_limited(&n, 0, 999999999) != 0)
+    if (scan_array(ptr, len) != STATUS_OK)
       return STATUS_ERR;
-    record *array = malloc(sizeof(record) * n);
-    *len = n;
-    for (int i = 0; i < n; i++) {
-      record temp;
-      char *word = NULL;
-      char *meaning = NULL;
-      int stress = -1;
-      int flag = 0;
-      do {
-        word = readline("Enter the word:");
-        if (word == NULL)
-          flag = 1;
-        else {
-          if (strlen(word) > 20) {
-            printf("Word must be shorter than 20 letters");
-            free(word);
-            flag = 1;
-          } else {
-            flag = 0;
-          }
-        }
-      } while (flag);
-      flag = 0;
-      do {
-        meaning = readline("Enter the word:");
-        if (meaning == NULL)
-          flag = 1;
-        else
-          flag = 0;
-      } while (flag);
-
-      printf("Enter the number of the stressed letter:");
-      if (read_int(&stress) != 0)
-        return STATUS_ERR;
-      temp.stress = stress;
-      temp.meaning = meaning;
-      temp.word = word;
-      array[i] = temp;
-    }
-    *ptr = array;
-
     break;
   case FROM_FILE_TEXT:
+    if (scan_file_text(ptr, len, filename) != STATUS_OK)
+      return STATUS_ERR;
     break;
   case FROM_FILE_BIN:
+    if (scan_file_bin(ptr, len, filename) != STATUS_OK)
+      return STATUS_ERR;
+    break;
+  }
+  return STATUS_OK;
+}
+
+status write_record_array(dst destination, char *filename, record *array,
+                          int len) {
+  switch (destination) {
+  case TO_STDOUT:
+    print_array(array, len);
+    break;
+  case TO_FILE_BIN:
+    if (write_file_bin(array, len, filename) != STATUS_OK)
+      return STATUS_ERR;
+    break;
+  case TO_FILE_TEXT:
+    if (write_file_text(array, len, filename) != STATUS_OK)
+      return STATUS_ERR;
     break;
   }
   return STATUS_OK;
