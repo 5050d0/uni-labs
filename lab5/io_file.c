@@ -6,6 +6,7 @@
 
 status scan_file_text(record **ptr, int *size_t, char *filename) {
   FILE *f = fopen(filename, "r");
+  fclose(f);
 }
 status write_file_text(record *array, size_t len, char *filename) {
 
@@ -17,14 +18,14 @@ status write_file_text(record *array, size_t len, char *filename) {
   fclose(f);
   return STATUS_OK;
 }
-status scan_file_bin(record **ptr, size_t *len, char *filename) {
+status scan_file_bin(record **p, size_t *len, char *filename) {
   FILE *f = fopen(filename, "r");
   size_t n;
   if (fread(&n, sizeof(size_t), 1, f) != 1)
     return STATUS_ERR;
 
-  *ptr = malloc(sizeof(record *) * n);
-  if (*ptr == NULL)
+  record *array = malloc(sizeof(record) * n);
+  if (array == NULL)
     return STATUS_ERR;
 
   for (size_t i = 0; i < n; i++) {
@@ -36,7 +37,6 @@ status scan_file_bin(record **ptr, size_t *len, char *filename) {
 
     if (fread(sizes, sizeof(size_t), 3, f) != 3)
       return STATUS_ERR;
-    printf("\n%p\n", sizes);
     currrecord.stress = sizes[0];
 
     size_t wordlen = sizes[1];
@@ -49,15 +49,17 @@ status scan_file_bin(record **ptr, size_t *len, char *filename) {
       return STATUS_ERR;
     if (fread(word, sizeof(char), wordlen, f) != wordlen)
       return STATUS_ERR;
-    if (fread(word, sizeof(char), meaninglen, f) != meaninglen)
+    if (fread(meaning, sizeof(char), meaninglen, f) != meaninglen)
       return STATUS_ERR;
     // todo: valid
     currrecord.meaning = meaning;
     currrecord.word = word;
 
-    ptr[i] = &currrecord;
+    array[i] = currrecord;
   }
-
+  *p = array;
+  *len = n;
+  fclose(f);
   return STATUS_OK;
 }
 status write_file_bin(record *array, size_t len, char *filename) {

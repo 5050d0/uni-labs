@@ -23,5 +23,7 @@ int main(int argc, char *argv[]) {
     free(array[i].word);
   }
   free(array);
+  free(opts.dst_file);
+  free(opts.src_file);
   return 0;
 }
