@@ -14,7 +14,7 @@ int main(int argc, char *argv[]) {
   int len;
   if (read_record_array(opts.src, opts.src_file, &array, &len) != STATUS_OK)
     return 1;
-
+  printf("%s\n", opts.src_file);
   if (write_record_array(opts.dst, opts.dst_file, array, len) != STATUS_OK)
     return 1;
 
