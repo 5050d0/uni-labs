@@ -10,23 +10,24 @@
 status scan_file_text(record **ptr, size_t *len, char *filename) {
   FILE *f = fopen(filename, "r");
   char *line = NULL;
+  size_t z = 0;
   size_t i, t, counter;
   char skip;
   counter = 0;
-  if (getline(&line, NULL, f) > 0) {
+
+  if (getline(&line, &z, f) > 0) {
     *len = strtoul(line, NULL, 10);
   } else {
-    printf("\nA %d\n", errno);
     return STATUS_ERR;
   }
   record *array = malloc(sizeof(record) * (*len));
   if (array == NULL) {
-    printf("\nB\n");
     return STATUS_ERR;
   }
-  while (getline(&line, NULL, f) > 0) {
+  while (getline(&line, &z, f) > 0) {
     record currecord;
     i = 0;
+    skip = 0;
     t = 0;
     while (line[i] != '\0') {
       if (line[i] == '\t')
@@ -36,18 +37,17 @@ status scan_file_text(record **ptr, size_t *len, char *filename) {
     if (t == 2) {
       char *word = strtok(line, "\t");
       currecord.word = strdup(word);
-      if (!check_word(word))
+      if (check_word(word))
         skip = 1;
 
       word = strtok(NULL, "\t");
       currecord.meaning = strdup(word);
-      if (!check_meaning(word))
+      if (check_meaning(word))
         skip = 1;
 
       word = strtok(NULL, "\t");
       currecord.stress = strtoimax(word, NULL, 10);
-      if (!((currecord.stress < 1) | (currecord.stress > strlen(word) + 1))) {
-        fprintf(stderr, "Skipping a line due to stress incorrect formmatting!");
+      if (((currecord.stress < 1) | (currecord.stress > strlen(word) + 1))) {
         skip = 1;
       }
 
@@ -58,16 +58,18 @@ status scan_file_text(record **ptr, size_t *len, char *filename) {
       array[counter] = currecord;
       counter += 1;
     } else
-      fprintf(stderr, "Skipping a line due to incorrect formatting!");
+      fprintf(stderr, "Skipping a line due to incorrect formatting!\n");
 
     free(line);
     line = NULL;
   }
+  free(line);
+  line = NULL;
+
   if (counter < *len) {
     array = realloc(array, sizeof(record) * counter);
     *len = counter;
     if (array == NULL) {
-      printf("\nC\n");
       return STATUS_ERR;
     }
   }
