@@ -1,5 +1,6 @@
 
 #include "defines.h"
+#include "misc.h"
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -84,7 +85,7 @@ status scan_array(record **ptr, int *len) {
       if (word == NULL)
         flag = 1;
       else {
-        if (strlen(word) > 20) {
+        if (check_word(word)) {
           printf("Word must be shorter than 20 letters");
           free(word);
           flag = 1;
@@ -98,8 +99,15 @@ status scan_array(record **ptr, int *len) {
       meaning = readline("Enter the meaning:");
       if (meaning == NULL)
         flag = 1;
-      else
-        flag = 0;
+      else {
+        if (check_word(meaning)) {
+          printf("Meaning format!");
+          free(word);
+          flag = 1;
+        } else {
+          flag = 0;
+        }
+      }
     } while (flag);
 
     printf("Enter the number of the stressed letter:");

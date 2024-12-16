@@ -24,7 +24,9 @@ status scan_file_text(record **ptr, size_t *len, char *filename) {
   if (array == NULL) {
     return STATUS_ERR;
   }
+
   while (getline(&line, &z, f) > 0) {
+    char *oline = line;
     record currecord;
     i = 0;
     skip = 0;
@@ -35,33 +37,41 @@ status scan_file_text(record **ptr, size_t *len, char *filename) {
       i += 1;
     }
     if (t == 2) {
-      char *word = strtok(line, "\t");
+      char *word = strsep(&line, "\t");
       currecord.word = strdup(word);
-      if (check_word(word))
+      if (check_word(word)) {
         skip = 1;
-
-      word = strtok(NULL, "\t");
+      }
+      word = strsep(&line, "\t");
       currecord.meaning = strdup(word);
-      if (check_meaning(word))
+      if (check_meaning(word)) {
         skip = 1;
+        printf("\nC\n");
+      }
 
-      word = strtok(NULL, "\t");
+      word = strsep(&line, "\t");
       currecord.stress = strtoimax(word, NULL, 10);
-      if (((currecord.stress < 1) | (currecord.stress > strlen(word) + 1))) {
+      if (((currecord.stress < 1) |
+           (currecord.stress >= strlen(currecord.word) + 1))) {
         skip = 1;
       }
 
-    } else
+    } else {
       skip = 1;
+    }
 
     if (!skip) {
       array[counter] = currecord;
       counter += 1;
-    } else
+    } else {
+      free(currecord.word);
+      free(currecord.meaning);
       fprintf(stderr, "Skipping a line due to incorrect formatting!\n");
-
+    }
     free(line);
+    free(oline);
     line = NULL;
+    z = 0;
   }
   free(line);
   line = NULL;
