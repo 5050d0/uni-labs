@@ -94,7 +94,6 @@ status parse_options(int argc, char *argv[], opts *r) {
   return STATUS_OK;
 }
 status read_record_array(src source, char *filename, record **ptr, int *len) {
-  int n;
   switch (source) {
   case FROM_STDIN:
     if (scan_array(ptr, len) != STATUS_OK)

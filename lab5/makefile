@@ -1,7 +1,7 @@
-FLAGS = -g -O0
+FLAGS = -g -O0 -Wall -Wpedantic
 
-runprog1.a: prog1.o io.o defines.h io_std.o io_file.o misc.o sort.o comparators.o
-	gcc -o runprog1.a prog1.o io.o io_std.o io_file.o misc.o sort.o comparators.o -lreadline $(FLAGS)
+runprog1.a: prog1.o io.o defines.h io_std.o io_file.o misc.o sort.o comparators.o sort_impl.o
+	gcc -o runprog1.a prog1.o io.o io_std.o io_file.o misc.o sort.o comparators.o sort_impl.o -lreadline $(FLAGS)
 prog1.o:prog1.c
 	gcc -c prog1.c $(FLAGS)
 io.o: io.c io.h
@@ -16,5 +16,7 @@ sort.o: sort.c sort.h
 	gcc -c sort.c $(FLAGS)
 comparators.o: comparators.c comparators.h
 	gcc -c comparators.c $(FLAGS)
+sort_impl.o: sort_impl.c sort_impl.h
+	gcc -c sort_impl.c $(FLAGS)
 clean:
 	rm  *.o *.a
