@@ -5,7 +5,7 @@ def run(n,sort,field):
     a = subprocess.check_output(t)
     return float(str(a)[2:-1]) # 10 раз
 def get_n(n,sort):
-    return (run(n,sort,"stress")+run(n,sort,"meaning")+run(n,sort,"word"))/30
+    return (run(n,sort,"stress")+run(n,sort,"meaning")+run(n,sort,"word"))/3
 
 sorts = ["quick","heap","bubble"]
 for sort in sorts:
