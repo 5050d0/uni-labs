@@ -14,7 +14,6 @@ status sort_array(record *array, size_t len, sort_method method,
   void *cmp = get_comparator(field, direction);
   switch (method) {
   case SORT_QUICK:
-    printf("\nsqsort\n");
     qsort(array, len, sizeof(record), cmp);
     break;
   case SORT_HEAP:

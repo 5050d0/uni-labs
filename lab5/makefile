@@ -1,4 +1,4 @@
-FLAGS = -g -O0 -Wall -Wpedantic
+FLAGS = -g -O3 -Wall -Wpedantic
 
 runprog1.a: prog1.o io.o defines.h io_std.o io_file.o misc.o sort.o comparators.o sort_impl.o
 	gcc -o runprog1.a prog1.o io.o io_std.o io_file.o misc.o sort.o comparators.o sort_impl.o -lreadline $(FLAGS)

@@ -6,6 +6,7 @@
 #include <time.h>
 #include <unistd.h>
 status check_opts(opts);
+#define TIMES 10
 status gen_array(size_t, record **, int *);
 int main(int argc, char *argv[]) {
 
@@ -13,6 +14,7 @@ int main(int argc, char *argv[]) {
   if (parse_options(argc, argv, &opts) != STATUS_OK) {
     return 1;
   }
+
   if (check_opts(opts) != STATUS_OK) {
     return 1;
   }
@@ -21,7 +23,7 @@ int main(int argc, char *argv[]) {
   clock_t timer;
   record *array;
   int len;
-  for (size_t j = 0; j < 1000; j++) {
+  for (size_t j = 0; j < TIMES; j++) {
     if (gen_array(opts.len, &array, &len) != STATUS_OK) {
       fprintf(stderr, "Error reading!");
       return 1;
