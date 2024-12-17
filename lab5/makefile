@@ -2,8 +2,12 @@ FLAGS = -g -O0 -Wall -Wpedantic
 
 runprog1.a: prog1.o io.o defines.h io_std.o io_file.o misc.o sort.o comparators.o sort_impl.o
 	gcc -o runprog1.a prog1.o io.o io_std.o io_file.o misc.o sort.o comparators.o sort_impl.o -lreadline $(FLAGS)
+runprog2.a: prog2.o io.o defines.h io_std.o io_file.o misc.o sort.o comparators.o sort_impl.o
+	gcc -o runprog2.a prog2.o io.o io_std.o io_file.o misc.o sort.o comparators.o sort_impl.o -lreadline $(FLAGS)
 prog1.o:prog1.c
 	gcc -c prog1.c $(FLAGS)
+prog2.o:prog2.c
+	gcc -c prog2.c $(FLAGS)
 io.o: io.c io.h
 	gcc -c io.c $(FLAGS)
 io_std.o: io_std.c io_std.h

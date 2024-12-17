@@ -9,9 +9,9 @@
 
 #include <readline/readline.h>
 status parse_options(int argc, char *argv[], opts *r) {
-  opts result = {-1, NULL, -1, NULL, SORT_NONE, -1, DIRECTION_NORMAL};
+  opts result = {-1, NULL, -1, NULL, SORT_NONE, -1, DIRECTION_NORMAL, 0};
   int c;
-  while ((c = getopt(argc, argv, "i:o:f:t:s:rd:")) != -1) {
+  while ((c = getopt(argc, argv, "i:o:f:t:s:rd:n:")) != -1) {
     switch (c) {
     case 'i':
       if (strcmp(optarg, "stdin") == 0)
@@ -77,6 +77,14 @@ status parse_options(int argc, char *argv[], opts *r) {
         result.sort_field = FIELD_STRESS;
       else {
         fprintf(stderr, "Invalid sort field!");
+        return STATUS_INVALID_OPT;
+      }
+      break;
+    case 'n':
+      if (strlen(optarg) > 0)
+        result.len = strtoul(optarg, NULL, 10);
+      else {
+        fprintf(stderr, "Invalid len!!");
         return STATUS_INVALID_OPT;
       }
       break;

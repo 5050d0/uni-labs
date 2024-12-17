@@ -3,8 +3,10 @@
 #include "sort.h"
 #include <stdio.h>
 #include <stdlib.h>
+#include <time.h>
 #include <unistd.h>
 status check_opts(opts);
+status gen_array(size_t, record **, int *);
 int main(int argc, char *argv[]) {
 
   opts opts;
@@ -15,55 +17,76 @@ int main(int argc, char *argv[]) {
     return 1;
   }
 
+  clock_t alltime = 0;
+  clock_t timer;
   record *array;
   int len;
-  if (read_record_array(opts.src, opts.src_file, &array, &len) != STATUS_OK) {
-    fprintf(stderr, "Error reading!");
-    return 1;
+  for (size_t j = 0; j < 1000; j++) {
+    if (gen_array(opts.len, &array, &len) != STATUS_OK) {
+      fprintf(stderr, "Error reading!");
+      return 1;
+    }
+    timer = clock();
+    if (sort_array(array, len, opts.sort_method, opts.sort_direction,
+                   opts.sort_field) != STATUS_OK) {
+      fprintf(stderr, "Error sorting!");
+      return 1;
+    }
+    alltime += clock() - timer;
+    // write_record_array(TO_FILE_TEXT, "outfile", array, len);
+    for (int i = 0; i < len; i++) {
+      free(array[i].meaning);
+      free(array[i].word);
+    }
+    free(array);
   }
-  if (sort_array(array, len, opts.sort_method, opts.sort_direction,
-                 opts.sort_field) != STATUS_OK) {
-    fprintf(stderr, "Error sorting!");
-    return 1;
-  }
-  if (write_record_array(opts.dst, opts.dst_file, array, len) != STATUS_OK) {
-    fprintf(stderr, "Error writing!");
-    return 1;
-  }
-
-  for (int i = 0; i < len; i++) {
-    free(array[i].meaning);
-    free(array[i].word);
-  }
-  free(array);
+  printf("%lf", (double)(alltime) / CLOCKS_PER_SEC);
   free(opts.dst_file);
   free(opts.src_file);
   return 0;
 }
 status check_opts(opts opts) {
-  if (opts.src == -1) {
-    fprintf(stderr, "No input specified!\n");
-    return STATUS_ERR;
-  }
-  if (opts.dst == -1) {
-    fprintf(stderr, "No output specified!\n");
-    return STATUS_ERR;
-  }
-  if ((opts.src == FROM_FILE_BIN || opts.src == FROM_FILE_TEXT) &&
-      (opts.src_file == NULL)) {
-    fprintf(stderr, "Input is from a file, yet no file is specified!\n");
-    return STATUS_ERR;
-  }
-  if ((opts.dst == TO_FILE_BIN || opts.dst == TO_FILE_TEXT) &&
-      (opts.dst_file == NULL)) {
-    fprintf(stderr, "Output is to a file, yet no file is specified!\n");
-    return STATUS_ERR;
-  }
   if ((opts.sort_method != SORT_NONE) && (opts.sort_field == -1)) {
     fprintf(stderr,
             "Sort method is selected yet no sort field is specified!\n");
     return STATUS_ERR;
   }
+  if (opts.len == 0) {
+    fprintf(stderr, "NO LEN!");
+    return STATUS_ERR;
+  }
 
   return 0;
+}
+status gen_array(size_t targetlen, record **ptr, int *len) {
+  record *array = malloc(sizeof(record) * targetlen);
+  if (array == NULL)
+    return STATUS_ERR;
+  record currarray;
+
+  for (size_t i = 0; i < targetlen; i++) {
+
+    size_t wordlen = rand() % 100 + 5;
+    size_t meaninglen = rand() % 100 + 5;
+    char *word = malloc(wordlen);
+    char *meaning = malloc(meaninglen);
+    for (size_t j = 0; j < wordlen - 1; j++) {
+      word[j] = '0' + rand() % 72;
+    }
+
+    word[wordlen - 1] = '\0';
+    for (size_t j = 0; j < meaninglen - 1; j++) {
+      meaning[j] = '0' + rand() % 72;
+    }
+    meaning[meaninglen - 1] = '\0';
+
+    currarray.word = word;
+    currarray.meaning = meaning;
+    currarray.stress = 1 + rand() % wordlen;
+
+    array[i] = currarray;
+  }
+  *len = targetlen;
+  *ptr = array;
+  return STATUS_OK;
 }

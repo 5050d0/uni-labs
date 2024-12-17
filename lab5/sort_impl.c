@@ -10,15 +10,16 @@ void swap(void *a, void *b, void *temp, size_t size) {
 char more(void *a, void *b, int (*compar)(void *, void *)) {
   return (compar)(a, b) > 0;
 }
-void bubblesort(void *base, size_t len, size_t size,
+void bubblesort(void *ptr, size_t len, size_t size,
 
                 int (*compar)(void *, void *)) {
+  char *base = (char *)ptr;
   void *temp = malloc(size);
   for (size_t i = 0; i < len; i++) {
     char swp = 0;
     for (size_t j = 0; j < len - i - 1; j++) {
-      void *a = base + j * size;
-      void *b = base + (j + 1) * size;
+      char *a = base + j * size;
+      char *b = base + (j + 1) * size;
       if (more(a, b, compar)) {
         swp = 1;
         swap(a, b, temp, size);
@@ -29,7 +30,7 @@ void bubblesort(void *base, size_t len, size_t size,
   }
   free(temp);
 }
-void heapify(void *base, size_t len, size_t i, size_t size,
+void heapify(char *base, size_t len, size_t i, size_t size,
              int (*compar)(void *, void *), void *temp) {
 
   size_t largest = i;
@@ -46,9 +47,10 @@ void heapify(void *base, size_t len, size_t i, size_t size,
     heapify(base, len, largest, size, compar, temp);
   }
 }
-void heapsort(void *base, size_t len, size_t size,
+void heapsort(void *ptr, size_t len, size_t size,
               int (*compar)(void *, void *)) {
-  void *temp = malloc(size);
+  char *base = (char *)ptr;
+  char *temp = malloc(size);
   for (size_t i = len / 2 - 1; i != SIZE_MAX; i--)
     heapify(base, len, i, size, compar, temp);
 
