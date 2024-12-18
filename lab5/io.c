@@ -7,7 +7,6 @@
 #include <string.h>
 #include <unistd.h>
 
-#include <readline/readline.h>
 status parse_options(int argc, char *argv[], opts *r) {
   opts result = {-1, NULL, -1, NULL, SORT_NONE, -1, DIRECTION_NORMAL, 0};
   int c;
@@ -101,7 +100,8 @@ status parse_options(int argc, char *argv[], opts *r) {
   *r = result;
   return STATUS_OK;
 }
-status read_record_array(src source, char *filename, record **ptr, int *len) {
+status read_record_array(src source, char *filename, record **ptr,
+                         size_t *len) {
   switch (source) {
   case FROM_STDIN:
     if (scan_array(ptr, len) != STATUS_OK)
@@ -120,7 +120,7 @@ status read_record_array(src source, char *filename, record **ptr, int *len) {
 }
 
 status write_record_array(dst destination, char *filename, record *array,
-                          int len) {
+                          size_t len) {
   switch (destination) {
   case TO_STDOUT:
     print_array(array, len);

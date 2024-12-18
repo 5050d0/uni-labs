@@ -6,8 +6,9 @@
 #include <time.h>
 #include <unistd.h>
 status check_opts(opts);
+void sfree(record *array, size_t len);
 #define TIMES 10
-status gen_array(size_t, record **, int *);
+status gen_array(size_t, record **, size_t *);
 int main(int argc, char *argv[]) {
 
   opts opts;
@@ -22,7 +23,7 @@ int main(int argc, char *argv[]) {
   clock_t alltime = 0;
   clock_t timer;
   record *array;
-  int len;
+  size_t len;
   for (size_t j = 0; j < TIMES; j++) {
     if (gen_array(opts.len, &array, &len) != STATUS_OK) {
       fprintf(stderr, "Error reading!");
@@ -36,16 +37,19 @@ int main(int argc, char *argv[]) {
     }
     alltime += clock() - timer;
     // write_record_array(TO_FILE_TEXT, "outfile", array, len);
-    for (int i = 0; i < len; i++) {
-      free(array[i].meaning);
-      free(array[i].word);
-    }
-    free(array);
+    sfree(array, len);
   }
   printf("%lf", (double)(alltime) / CLOCKS_PER_SEC);
   free(opts.dst_file);
   free(opts.src_file);
   return 0;
+}
+void sfree(record *array, size_t len) {
+  for (size_t i = 0; i < len; i++) {
+    free(array[i].meaning);
+    free(array[i].word);
+  }
+  free(array);
 }
 status check_opts(opts opts) {
   if ((opts.sort_method != SORT_NONE) && (opts.sort_field == -1)) {
@@ -60,7 +64,7 @@ status check_opts(opts opts) {
 
   return 0;
 }
-status gen_array(size_t targetlen, record **ptr, int *len) {
+status gen_array(size_t targetlen, record **ptr, size_t *len) {
   record *array = malloc(sizeof(record) * targetlen);
   if (array == NULL)
     return STATUS_ERR;

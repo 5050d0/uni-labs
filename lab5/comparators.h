@@ -2,5 +2,6 @@
 #ifndef COMPARATORS_H
 #define COMPARATORS_H
 #include "defines.h"
-void* get_comparator(sort_field,sort_direction);
+typedef int (*comparator_fn)(const record *, const record *);
+comparator_fn get_comparator(sort_field field, sort_direction direction);
 #endif

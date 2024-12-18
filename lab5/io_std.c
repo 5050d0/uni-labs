@@ -1,19 +1,19 @@
 
 #include "defines.h"
 #include "misc.h"
+#include "myreadline.h"
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
-#include <readline/readline.h>
+int read_zu_limited(size_t *, size_t, size_t);
+int read_zu(size_t *);
 
-int read_int_limited(int *, int, int);
-int read_int(int *);
-
-int read_int(int *n) {
+int read_zu(size_t *n) {
   int code;
   int status = -1;
   while (((status != 0) & (status != 3))) {
-    code = scanf("%d", n);
+    code = scanf("%zu", n);
     if (getchar() != '\n' && code != EOF)
       code = 0;
     switch (code) {
@@ -31,11 +31,11 @@ int read_int(int *n) {
   }
   return status;
 }
-int read_int_limited(int *n, int lowerlimit, int upperlimit) {
+int read_zu_limited(size_t *n, size_t lowerlimit, size_t upperlimit) {
   int code;
   int status = -1;
   while (((status != 0) & (status != 3))) {
-    code = scanf("%d", n);
+    code = scanf("%zu", n);
     if (getchar() != '\n' && code != EOF)
       code = 0;
     switch (code) {
@@ -46,12 +46,12 @@ int read_int_limited(int *n, int lowerlimit, int upperlimit) {
       if ((*n >= lowerlimit) && (*n <= upperlimit)) {
         status = 0;
       } else {
-        printf("Надо ввести целое число не меньше %d и не больше %d!\n",
+        printf("Надо ввести целое число не меньше %zu и не больше %zu!\n",
                lowerlimit, upperlimit);
       }
       break;
     default:
-      printf("Надо ввести целое число не меньше %d и не больше %d!\n",
+      printf("Надо ввести целое число не меньше %zu и не больше %zu!\n",
              lowerlimit, upperlimit);
       scanf("%*[^\n]");
       break;
@@ -59,18 +59,18 @@ int read_int_limited(int *n, int lowerlimit, int upperlimit) {
   }
   return status;
 }
-status print_array(record *array, int len) {
+status print_array(record *array, size_t len) {
   printf("N\tword\tmeaning\tstress\n");
-  for (int i = 0; i < len; i++) {
-    printf("%d\t%s\t%s\t%d\n", i, array[i].word, array[i].meaning,
+  for (size_t i = 0; i < len; i++) {
+    printf("%zu\t%s\t%s\t%zu\n", i, array[i].word, array[i].meaning,
            array[i].stress);
   }
   return STATUS_OK;
 }
-status scan_array(record **ptr, int *len) {
-  int n;
+status scan_array(record **ptr, size_t *len) {
+  size_t n;
   printf("Enter the number of elements:");
-  if (read_int_limited(&n, 0, 999999999) != 0)
+  if (read_zu_limited(&n, 0, 999999999) != 0)
     return STATUS_ERR;
   record *array = malloc(sizeof(record) * n);
   *len = n;
@@ -78,10 +78,10 @@ status scan_array(record **ptr, int *len) {
     record temp;
     char *word = NULL;
     char *meaning = NULL;
-    int stress = -1;
+    size_t stress = -1;
     int flag = 0;
     do {
-      word = readline("Enter the word:");
+      word = myreadline(stdin, "Enter the word:");
       if (word == NULL)
         flag = 1;
       else {
@@ -96,7 +96,7 @@ status scan_array(record **ptr, int *len) {
     } while (flag);
     flag = 0;
     do {
-      meaning = readline("Enter the meaning:");
+      meaning = myreadline(stdin, "Enter the meaning:");
       if (meaning == NULL)
         flag = 1;
       else {
@@ -111,7 +111,7 @@ status scan_array(record **ptr, int *len) {
     } while (flag);
 
     printf("Enter the number of the stressed letter:");
-    if (read_int_limited(&stress, 1, strlen(word)) != 0)
+    if (read_zu_limited(&stress, 1, strlen(word)) != 0)
       return STATUS_ERR;
     temp.stress = stress;
     temp.meaning = meaning;

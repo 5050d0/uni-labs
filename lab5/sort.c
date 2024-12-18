@@ -11,7 +11,8 @@ status sort_array(record *array, size_t len, sort_method method,
 
   if (method == SORT_NONE)
     return STATUS_OK;
-  void *cmp = get_comparator(field, direction);
+  int (*cmp)(const void *, const void *) =
+      (int (*)(const void *, const void *))get_comparator(field, direction);
   switch (method) {
   case SORT_QUICK:
     qsort(array, len, sizeof(record), cmp);

@@ -1,6 +1,6 @@
 #include "defines.h"
 #include "misc.h"
-#include <errno.h>
+#include "myreadline.h"
 #include <inttypes.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -9,13 +9,16 @@
 
 status scan_file_text(record **ptr, size_t *len, char *filename) {
   FILE *f = fopen(filename, "r");
+  if (f == NULL) {
+    fprintf(stderr, "Couldn't open file %s!", filename);
+    return STATUS_ERR;
+  }
   char *line = NULL;
-  size_t z = 0;
   size_t i, t, counter;
   char skip;
   counter = 0;
-
-  if (getline(&line, &z, f) > 0) {
+  line = myreadline(f, "");
+  if (line != NULL) { // fscanf
     *len = strtoul(line, NULL, 10);
   } else {
     return STATUS_ERR;
@@ -24,9 +27,8 @@ status scan_file_text(record **ptr, size_t *len, char *filename) {
   if (array == NULL) {
     return STATUS_ERR;
   }
-
-  while (getline(&line, &z, f) > 0) {
-    char *oline = line;
+  line = myreadline(f, "");
+  while (line != NULL) {
     record currecord;
     i = 0;
     skip = 0;
@@ -69,9 +71,7 @@ status scan_file_text(record **ptr, size_t *len, char *filename) {
       fprintf(stderr, "Skipping a line due to incorrect formatting!\n");
     }
     free(line);
-    free(oline);
-    line = NULL;
-    z = 0;
+    line = myreadline(f, "");
   }
   free(line);
   line = NULL;
@@ -91,9 +91,13 @@ status scan_file_text(record **ptr, size_t *len, char *filename) {
 status write_file_text(record *array, size_t len, char *filename) {
 
   FILE *f = fopen(filename, "w");
+  if (f == NULL) {
+    fprintf(stderr, "Couldn't open file %s!", filename);
+    return STATUS_ERR;
+  }
   fprintf(f, "%ld\n", len);
   for (size_t i = 0; i < len; i++) {
-    fprintf(f, "%s\t%s\t%d\n", array[i].word, array[i].meaning,
+    fprintf(f, "%s\t%s\t%zu\n", array[i].word, array[i].meaning,
             array[i].stress);
   }
   fclose(f);
@@ -101,6 +105,10 @@ status write_file_text(record *array, size_t len, char *filename) {
 }
 status scan_file_bin(record **p, size_t *len, char *filename) {
   FILE *f = fopen(filename, "r");
+  if (f == NULL) {
+    fprintf(stderr, "Couldn't open file %s!", filename);
+    return STATUS_ERR;
+  }
   size_t n;
   if (fread(&n, sizeof(size_t), 1, f) != 1)
     return STATUS_ERR;
@@ -132,13 +140,11 @@ status scan_file_bin(record **p, size_t *len, char *filename) {
       return STATUS_ERR;
     if (fread(meaning, sizeof(char), meaninglen, f) != meaninglen)
       return STATUS_ERR;
-    // todo: valid
     currrecord.meaning = meaning;
     currrecord.word = word;
-    if ((wordlen > 21) || (word[wordlen] != '\0') ||
-        (meaning[meaninglen] != '\0')) {
-      fprintf(stderr, "Skipping one word due to incorrect data!");
-      // Пропускаем
+    if (check_word(word) || check_meaning(meaning) ||
+        (word[wordlen - 1] != '\0') || (meaning[meaninglen - 1] != '\0')) {
+      fprintf(stderr, "Skipping one struct due to incorrect data!");
       i -= 1;
     } else {
       array[i] = currrecord;
@@ -150,7 +156,11 @@ status scan_file_bin(record **p, size_t *len, char *filename) {
   return STATUS_OK;
 }
 status write_file_bin(record *array, size_t len, char *filename) {
-  FILE *f = fopen(filename, "w");
+  FILE *f = fopen(filename, "w"); // проврки на файлы
+  if (f == NULL) {
+    fprintf(stderr, "Couldn't open file %s!", filename);
+    return STATUS_ERR;
+  }
 
   fwrite(&len, sizeof(size_t), 1, f);
   for (int i = 0; i < len; i++) {

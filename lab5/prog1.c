@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
+void free_all(record *array, size_t len, opts opts);
 status check_opts(opts);
 int main(int argc, char *argv[]) {
 
@@ -16,7 +17,7 @@ int main(int argc, char *argv[]) {
   }
 
   record *array;
-  int len;
+  size_t len;
   if (read_record_array(opts.src, opts.src_file, &array, &len) != STATUS_OK) {
     fprintf(stderr, "Error reading!");
     return 1;
@@ -30,15 +31,17 @@ int main(int argc, char *argv[]) {
     fprintf(stderr, "Error writing!");
     return 1;
   }
-
-  for (int i = 0; i < len; i++) {
+  free_all(array, len, opts);
+  return 0;
+}
+void free_all(record *array, size_t len, opts opts) {
+  for (size_t i = 0; i < len; i++) {
     free(array[i].meaning);
     free(array[i].word);
   }
   free(array);
   free(opts.dst_file);
   free(opts.src_file);
-  return 0;
 }
 status check_opts(opts opts) {
   if (opts.src == -1) {

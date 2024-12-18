@@ -1,6 +1,6 @@
 #ifndef DEFINES_H
 #define DEFINES_H
-
+#include <stdio.h>
 typedef enum status{
   STATUS_OK=0,
   STATUS_INVALID_OPT=1,
@@ -51,6 +51,6 @@ typedef struct opts{
 typedef struct record{
   char* word;
   char* meaning;
-  int stress;
+  size_t stress;
 } record;
 #endif

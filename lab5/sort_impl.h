@@ -4,10 +4,10 @@
 #include <stdlib.h>
 
 void bubblesort(void *base, size_t len, size_t size,
-                int (*)(void *, void *));
+                int (*)(const void *, const void *));
 
 void heapsort(void *base, size_t len, size_t size,
-                int (*)(void *, void *));
+                int (*)(const void *, const void *));
 
 #endif
 
