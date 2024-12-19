@@ -9,11 +9,17 @@ status check_opts(opts);
 void sfree(record *array, size_t len);
 #define TIMES 10
 status gen_array(size_t, record **, size_t *);
+void print_help();
+
 int main(int argc, char *argv[]) {
 
   opts opts;
   if (parse_options(argc, argv, &opts) != STATUS_OK) {
     return 1;
+  }
+  if (opts.help) {
+    print_help();
+    return 0;
   }
 
   if (check_opts(opts) != STATUS_OK) {
@@ -43,6 +49,14 @@ int main(int argc, char *argv[]) {
   free(opts.dst_file);
   free(opts.src_file);
   return 0;
+}
+void print_help() {
+  printf("Help:\n");
+  printf("-n -- Length of randomly generated array\n");
+  printf("-s -- Sort method\nPossible options: quick, bubble, heap.\nDoesn't "
+         "sort if not specified.\n");
+  printf("-d -- Sort field\nPossible options: word, meaning, stress\n");
+  printf("-r -- reverse\nDoesn't reverse if not specified\n");
 }
 void sfree(record *array, size_t len) {
   for (size_t i = 0; i < len; i++) {

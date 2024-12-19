@@ -46,6 +46,7 @@ typedef struct opts{
   sort_field sort_field;
   sort_direction sort_direction;
   unsigned long len;
+  char help;
 } opts;
 
 typedef struct record{

@@ -8,10 +8,13 @@
 #include <unistd.h>
 
 status parse_options(int argc, char *argv[], opts *r) {
-  opts result = {-1, NULL, -1, NULL, SORT_NONE, -1, DIRECTION_NORMAL, 0};
+  opts result = {-1, NULL, -1, NULL, SORT_NONE, -1, DIRECTION_NORMAL, 0, 0};
   int c;
-  while ((c = getopt(argc, argv, "i:o:f:t:s:rd:n:")) != -1) {
+  while ((c = getopt(argc, argv, "hi:o:f:t:s:rd:n:")) != -1) {
     switch (c) {
+    case 'h':
+      result.help = 1;
+      break;
     case 'i':
       if (strcmp(optarg, "stdin") == 0)
         result.src = FROM_STDIN;

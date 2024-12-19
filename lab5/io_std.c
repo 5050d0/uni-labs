@@ -86,7 +86,7 @@ status scan_array(record **ptr, size_t *len) {
         flag = 1;
       else {
         if (check_word(word)) {
-          printf("Word must be shorter than 20 letters");
+          printf("Word must be from 1 to 20 letters and can't contain tabs!\n");
           free(word);
           flag = 1;
         } else {
@@ -100,9 +100,9 @@ status scan_array(record **ptr, size_t *len) {
       if (meaning == NULL)
         flag = 1;
       else {
-        if (check_word(meaning)) {
-          printf("Meaning format!");
-          free(word);
+        if (check_meaning(meaning)) {
+          printf("Meaning can't contain tabs!\n");
+          free(meaning);
           flag = 1;
         } else {
           flag = 0;

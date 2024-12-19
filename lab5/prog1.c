@@ -6,11 +6,16 @@
 #include <unistd.h>
 void free_all(record *array, size_t len, opts opts);
 status check_opts(opts);
+void print_help();
 int main(int argc, char *argv[]) {
 
   opts opts;
   if (parse_options(argc, argv, &opts) != STATUS_OK) {
     return 1;
+  }
+  if (opts.help) {
+    print_help();
+    return 0;
   }
   if (check_opts(opts) != STATUS_OK) {
     return 1;
@@ -33,6 +38,18 @@ int main(int argc, char *argv[]) {
   }
   free_all(array, len, opts);
   return 0;
+}
+void print_help() {
+  printf("Help:\n");
+  printf("-i -- Input method\nPossible options: stdin, file_bin, file_text\n");
+  printf(
+      "-o -- Output method\nPossible options: stdout, file_bin, file_text\n");
+  printf("-f -- Name of the input file\n");
+  printf("-t -- Name of the output file\n");
+  printf("-s -- Sort method\nPossible options: quick, bubble, heap.\nDoesn't "
+         "sort if not specified.\n");
+  printf("-d -- Sort field\nPossible options: word, meaning, stress\n");
+  printf("-r -- reverse\nDoesn't reverse if not specified\n");
 }
 void free_all(record *array, size_t len, opts opts) {
   for (size_t i = 0; i < len; i++) {
