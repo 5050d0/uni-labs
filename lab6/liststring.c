@@ -127,9 +127,8 @@ node *string_sep(string *str, char sep, node **current) {
     return NULL;
   }
 
-  node *new;
   node *n = NULL;
-  new = *current;
+  node *new = *current;
   while ((*current != NULL) && ((*current)->data != sep)) {
     *current = (*current)->next;
   }
@@ -153,7 +152,7 @@ int string_cmp(string *a, string *b) {
     return 0;
   }
   while ((nodea != NULL) && (nodeb != NULL)) {
-    int diff = nodea->data - nodeb->data;
+    diff = nodea->data - nodeb->data;
     if (diff != 0) {
       return diff;
     }
@@ -165,8 +164,6 @@ int string_cmp(string *a, string *b) {
     return -1;
   } else if ((nodeb == NULL) && (nodea != NULL)) {
     return 1;
-  } else if ((nodea == NULL) && (nodeb == NULL)) {
-    return 0;
   }
   return 0;
 }
