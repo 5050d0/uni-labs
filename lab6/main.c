@@ -3,8 +3,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-code process(string *);
+code process(string *, char);
 int main() {
+  char *seps = " \t";
   code c = CODE_OK;
   char stop = 0;
   string str;
@@ -18,8 +19,8 @@ int main() {
     }
     printf("Исходная строка:   ");
     string_print(&str);
-    string_unspace(&str, " \t");
-    if ((c = process(&str)) != CODE_OK)
+    string_unspace(&str, seps);
+    if ((c = process(&str, seps[0])) != CODE_OK)
       continue;
     printf("Полученная строка: ");
     string_print(&str);
@@ -38,19 +39,19 @@ int ptrcmp(const void *a, const void *b) {
   string bstring = {*(node **)b};
   return string_cmp(&astring, &bstring);
 }
-code process(string *str) {
+code process(string *str, char sep) {
   size_t len = string_len(str);
 
   node **array = calloc(len, sizeof(node *));
   node *word = NULL;
 
   node *current = NULL;
-  word = string_sep(str, ' ', &current);
+  word = string_sep(str, sep, &current);
   size_t arrlen = 0;
   while (word != NULL) {
     array[arrlen] = word;
     arrlen++;
-    word = string_sep(NULL, ' ', &current);
+    word = string_sep(NULL, sep, &current);
   }
   //
   qsort(array, arrlen, sizeof(node *), ptrcmp);
@@ -74,7 +75,7 @@ code process(string *str) {
     }
   }
   if (prev != NULL) {
-    if (current->data == ' ') {
+    if (current->data == sep) {
       free(current);
       prev->next = NULL;
     }
