@@ -56,6 +56,7 @@ code process(string *str) {
   qsort(array, arrlen, sizeof(node *), ptrcmp);
   str->head = NULL;
   current = NULL;
+  node *prev = NULL;
   for (size_t i = 0; i < arrlen; i++) {
     if (str->head == NULL) {
       str->head = array[i];
@@ -67,11 +68,17 @@ code process(string *str) {
         current = array[i];
       }
       while (current->next != NULL) {
+        prev = current;
         current = current->next;
       }
     }
   }
-
+  if (prev != NULL) {
+    if (current->data == ' ') {
+      free(current);
+      prev->next = NULL;
+    }
+  }
   free(array);
 
   return CODE_OK;

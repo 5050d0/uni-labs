@@ -60,6 +60,9 @@ void string_unspace(string *str) {
       current = current->next;
     }
   }
+  t = calloc(1, sizeof(node));
+  current->next = t;
+  t->data = ' ';
 }
 void string_print(string *str) {
   node *current = str->head;
@@ -101,24 +104,24 @@ size_t string_len(string *str) {
   }
   return len;
 }
-void string_append(string *str, char x) {
-  node *current = str->head;
-  if (current != NULL) {
-    while (current->next != NULL) {
+// void string_append(string *str, char x) {
+//   node *current = str->head;
+//   if (current != NULL) {
+//     while (current->next != NULL) {
 
-      current = current->next;
-    }
+//       current = current->next;
+//     }
 
-    node *n = calloc(1, sizeof(node));
-    current->next = n;
-    n->data = x;
-  } else {
+//     node *n = calloc(1, sizeof(node));
+//     current->next = n;
+//     n->data = x;
+//   } else {
 
-    node *n = calloc(1, sizeof(node));
-    n->data = x;
-    str->head = n;
-  }
-}
+//     node *n = calloc(1, sizeof(node));
+//     n->data = x;
+//     str->head = n;
+//   }
+// }
 node *string_sep(string *str, char sep, node **current) {
   if (str != NULL) {
     *current = str->head;
