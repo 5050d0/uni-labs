@@ -22,33 +22,42 @@ code string_input(string *str) {
   current = str->head;
   str->head = str->head->next;
   free(current);
-  if (t == EOF)
+  if (t == EOF) {
     return CODE_STOP;
+  }
   return CODE_OK;
 }
-void string_unspace(string *str) {
+char is_sep(char c, char *seps) {
+  size_t i = 0;
+  while (seps[i] != '\0') {
+    if (c == seps[i])
+      return 1;
+    i++;
+  }
+  return 0;
+}
+void string_unspace(string *str,
+                    char *seps) { // seps[0] -- ' ' или другой 'главный' разд
   if (str->head == NULL)
     return;
   node *t;
   node *current = str->head;
 
-  while ((current->next != NULL) &&
-         ((current->data == ' ') | (current->data == '\t'))) {
+  while ((current->next != NULL) && is_sep(current->data, seps)) {
     t = current;
     current = current->next;
     str->head = current;
     free(t);
   }
   while (current->next != NULL) {
-    if (current->data == '\t')
-      current->data = ' ';
-    if ((current->next->data == ' ') || (current->next->data == '\t')) {
+    if (is_sep(current->data, seps)) // заменять все сепараторы
+      current->data = seps[0];
+    if (is_sep(current->next->data, seps)) {
       if (current->next->next == NULL) {
         free(current->next);
         current->next = NULL;
       } else {
-        if ((current->next->next->data == ' ') ||
-            (current->next->next->data == '\t')) {
+        if (is_sep(current->next->next->data, seps)) {
           t = current->next->next;
           free(current->next);
           current->next = t;
@@ -60,9 +69,14 @@ void string_unspace(string *str) {
       current = current->next;
     }
   }
-  t = calloc(1, sizeof(node));
-  current->next = t;
-  t->data = ' ';
+  if (is_sep(current->data, seps)) {
+    free(current);
+    str->head = NULL;
+  } else {
+    t = calloc(1, sizeof(node));
+    current->next = t;
+    t->data = seps[0];
+  }
 }
 void string_print(string *str) {
   node *current = str->head;

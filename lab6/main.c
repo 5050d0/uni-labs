@@ -18,7 +18,7 @@ int main() {
     }
     printf("Исходная строка:   ");
     string_print(&str);
-    string_unspace(&str);
+    string_unspace(&str, " \t");
     if ((c = process(&str)) != CODE_OK)
       continue;
     printf("Полученная строка: ");

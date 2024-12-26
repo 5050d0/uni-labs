@@ -9,5 +9,5 @@ size_t string_len(string*);
 node *string_sep(string *str, char sep, node **current);
 void string_append(string*,char);
 int string_cmp(string *a, string *b);
-void string_unspace(string*);
+void string_unspace(string*, char*);
 #endif
