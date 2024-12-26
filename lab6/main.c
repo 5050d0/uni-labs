@@ -3,14 +3,15 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-code process(string *);
+code process(string *, char);
 int main() {
+  char *seps = " \t";
   code c = CODE_OK;
   char stop = 0;
   string str;
   while ((c != CODE_ERR) && (c != CODE_STOP) && (!stop)) {
     str.head = NULL;
-    printf("Введите строку:     ");
+    printf("Введите строку:");
     if ((c = string_input(&str)) != CODE_OK) {
       if (c != CODE_STOP)
         continue;
@@ -18,7 +19,8 @@ int main() {
     }
     printf("Исходная строка:   ");
     string_print(&str);
-    if ((c = process(&str)) != CODE_OK)
+    string_unspace(&str, seps);
+    if ((c = process(&str, seps[0])) != CODE_OK)
       continue;
     printf("Полученная строка: ");
     string_print(&str);
@@ -33,35 +35,51 @@ int main() {
 }
 
 int ptrcmp(const void *a, const void *b) {
-  return string_cmp(*(string **)a, *(string **)b);
+  string astring = {*(node **)a};
+  string bstring = {*(node **)b};
+  return string_cmp(&astring, &bstring);
 }
-code process(string *str) {
+code process(string *str, char sep) {
   size_t len = string_len(str);
 
-  string **array = calloc(len, sizeof(string *));
-  string *word = NULL;
-  node *current = NULL;
+  node **array = calloc(len, sizeof(node *));
+  node *word = NULL;
 
-  word = string_sep(str, ' ', &current);
+  node *current = NULL;
+  word = string_sep(str, sep, &current);
   size_t arrlen = 0;
   while (word != NULL) {
     array[arrlen] = word;
     arrlen++;
-    word = string_sep(NULL, ' ', &current);
+    word = string_sep(NULL, sep, &current);
   }
-
-  qsort(array, arrlen, sizeof(string *), ptrcmp);
-
+  //
+  qsort(array, arrlen, sizeof(node *), ptrcmp);
   str->head = NULL;
+  current = NULL;
+  node *prev = NULL;
   for (size_t i = 0; i < arrlen; i++) {
-
-    string_add(str, array[i]);
-    if (i != arrlen - 1) {
-      string_append(str, ' ');
+    if (str->head == NULL) {
+      str->head = array[i];
     }
-    free(array[i]);
+    if (array[i] != NULL) {
+      if (current != NULL) {
+        current->next = array[i];
+      } else {
+        current = array[i];
+      }
+      while (current->next != NULL) {
+        prev = current;
+        current = current->next;
+      }
+    }
   }
-
+  if (prev != NULL) {
+    if (current->data == sep) {
+      free(current);
+      prev->next = NULL;
+    }
+  }
   free(array);
 
   return CODE_OK;
