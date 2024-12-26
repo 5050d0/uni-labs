@@ -2,8 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 void string_append(string *, char);
-code string_input(string *str)
-{
+code string_input(string *str) {
   char t;
   if (str->head == NULL)
     str->head = calloc(1, sizeof(node));
@@ -13,13 +12,7 @@ code string_input(string *str)
   while (current->next != NULL)
     current = current->next;
 
-  while (((t = getchar()) != EOF) && (t != '\n'))
-  {
-    if (((t == ' ') | (t == '\t') &&
-         ((current->data == ' ') | (current->data == '\0'))))
-    {
-      continue;
-    }
+  while (((t = getchar()) != EOF) && (t != '\n')) {
     current->next = calloc(1, sizeof(node));
     if (current->next == NULL)
       return CODE_ERR;
@@ -33,14 +26,46 @@ code string_input(string *str)
     return CODE_STOP;
   return CODE_OK;
 }
-void string_print(string *str)
-{
+void string_unspace(string *str) {
+  if (str->head == NULL)
+    return;
+  node *t;
+  node *current = str->head;
+
+  while ((current->next != NULL) &&
+         ((current->data == ' ') | (current->data == '\t'))) {
+    t = current;
+    current = current->next;
+    str->head = current;
+    free(t);
+  }
+  while (current->next != NULL) {
+    if (current->data == '\t')
+      current->data = ' ';
+    if ((current->next->data == ' ') || (current->next->data == '\t')) {
+      if (current->next->next == NULL) {
+        free(current->next);
+        current->next = NULL;
+      } else {
+        if ((current->next->next->data == ' ') ||
+            (current->next->next->data == '\t')) {
+          t = current->next->next;
+          free(current->next);
+          current->next = t;
+        } else {
+          current = current->next;
+        }
+      }
+    } else {
+      current = current->next;
+    }
+  }
+}
+void string_print(string *str) {
   node *current = str->head;
   printf("\"");
-  if (current != NULL)
-  {
-    while (current->next != NULL)
-    {
+  if (current != NULL) {
+    while (current->next != NULL) {
       printf("%c", current->data);
       current = current->next;
     }
@@ -48,14 +73,11 @@ void string_print(string *str)
   }
   printf("\"\n");
 }
-void string_free(string *str)
-{
+void string_free(string *str) {
   node *current = str->head;
   node *t;
-  if (current != NULL)
-  {
-    while (current->next != NULL)
-    {
+  if (current != NULL) {
+    while (current->next != NULL) {
 
       t = current->next;
       free(current);
@@ -66,14 +88,11 @@ void string_free(string *str)
 
   str->head = NULL;
 }
-size_t string_len(string *str)
-{
+size_t string_len(string *str) {
   size_t len = 0;
   node *current = str->head;
-  if (current != NULL)
-  {
-    while (current->next != NULL)
-    {
+  if (current != NULL) {
+    while (current->next != NULL) {
 
       len++;
       current = current->next;
@@ -82,13 +101,10 @@ size_t string_len(string *str)
   }
   return len;
 }
-void string_append(string *str, char x)
-{
+void string_append(string *str, char x) {
   node *current = str->head;
-  if (current != NULL)
-  {
-    while (current->next != NULL)
-    {
+  if (current != NULL) {
+    while (current->next != NULL) {
 
       current = current->next;
     }
@@ -96,108 +112,61 @@ void string_append(string *str, char x)
     node *n = calloc(1, sizeof(node));
     current->next = n;
     n->data = x;
-  }
-  else
-  {
+  } else {
 
     node *n = calloc(1, sizeof(node));
     n->data = x;
     str->head = n;
   }
 }
-string *string_sep(string *str, char sep, node **current)
-{
-  if (str != NULL)
-  {
+node *string_sep(string *str, char sep, node **current) {
+  if (str != NULL) {
     *current = str->head;
   }
-  if (*current == NULL)
-  {
+  if (*current == NULL) {
     return NULL;
   }
 
-  string *newstring = calloc(1, sizeof(string));
-
-  if (newstring == NULL)
-    return NULL;
+  node *new;
   node *n = NULL;
-  node *prev = NULL;
-  newstring->head = *current;
-  while ((*current != NULL) && ((*current)->data != sep))
-  {
-    prev = *current;
+  new = *current;
+  while ((*current != NULL) && ((*current)->data != sep)) {
     *current = (*current)->next;
   }
-  prev->next = NULL;
-  prev = *current;
-  if (*current != NULL)
-  {
-    *current = (*current)->next;
+
+  if (*current != NULL) {
+    n = (*current)->next;
+    (*current)->next = NULL;
+    *current = n;
   }
-  if ((prev != NULL) && (prev->data == sep))
-  {
-    free(prev);
-  }
-  return newstring;
+  return new;
 }
-int string_cmp(string *a, string *b)
-{
+int string_cmp(string *a, string *b) {
   int diff = 0;
   node *nodea = a->head;
   node *nodeb = b->head;
-  if ((nodea == NULL) && (nodeb != NULL))
-  {
+  if ((nodea == NULL) && (nodeb != NULL)) {
     return -1;
-  }
-  else if ((nodeb == NULL) && (nodea != NULL))
-  {
+  } else if ((nodeb == NULL) && (nodea != NULL)) {
     return 1;
-  }
-  else if ((nodea == NULL) && (nodeb == NULL))
-  {
+  } else if ((nodea == NULL) && (nodeb == NULL)) {
     return 0;
   }
-  while ((nodea != NULL) && (nodeb != NULL))
-  {
+  while ((nodea != NULL) && (nodeb != NULL)) {
     int diff = nodea->data - nodeb->data;
-    if (diff != 0)
-    {
+    if (diff != 0) {
       return diff;
     }
     nodea = nodea->next;
     nodeb = nodeb->next;
   }
 
-  if ((nodea == NULL) && (nodeb != NULL))
-  {
+  if ((nodea == NULL) && (nodeb != NULL)) {
     return -1;
-  }
-  else if ((nodeb == NULL) && (nodea != NULL))
-  {
+  } else if ((nodeb == NULL) && (nodea != NULL)) {
     return 1;
-  }
-  else if ((nodea == NULL) && (nodeb == NULL))
-  {
+  } else if ((nodea == NULL) && (nodeb == NULL)) {
     return 0;
   }
-  printf("!!!");
   return 0;
-}
-void string_add(string *a, string *b)
-{
-
-  node *current = a->head;
-  if (current != NULL)
-  {
-    while (current->next != NULL)
-    {
-
-      current = current->next;
-    }
-    current->next = b->head;
-  }
-  else
-  {
-    a->head = b->head;
-  }
 }
