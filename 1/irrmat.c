@@ -18,10 +18,10 @@ status matrix_input(Matrix *mat) {
       printf("Количество строк в матрице больше нуля!\n");
     }
   }
-  mat->matr = calloc(mat->lines, sizeof(Line));
+  mat->matr = malloc(mat->lines * sizeof(Line));
+
   if (mat->matr == NULL)
     return ERR;
-
   Line line;
   for (size_t i = 0; i < mat->lines; i++) {
 
@@ -51,10 +51,12 @@ status matrix_input(Matrix *mat) {
   return OK;
 }
 void matrix_free(Matrix *mat) {
-  for (size_t i = 0; i < mat->lines; i++) {
-    free(mat->matr[i].arr);
+  if (mat->matr != NULL) {
+    for (size_t i = 0; i < mat->lines; i++) {
+      free(mat->matr[i].arr);
+    }
+    free(mat->matr);
   }
-  free(mat->matr);
 }
 void line_print(Line *line) {
   for (size_t j = 0; j < line->n; j++) {

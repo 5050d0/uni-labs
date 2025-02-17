@@ -2,9 +2,19 @@
 #define IRRMAT_H
 #include "misc.h"
 #include <stdio.h>
+typedef struct Line {
+  size_t n;
+  off_t offset;
+} Line;
+
+typedef struct Matrix {
+  char *filename;
+  size_t lines;
+  FILE *file;
+} Matrix;
 
 status matrix_read(Matrix *mat);
 status matrix_task(Matrix *mat, Matrix *ans);
 void matrix_free(Matrix *mat);
-void matrix_print(Matrix *mat);
+status matrix_print(Matrix *mat);
 #endif

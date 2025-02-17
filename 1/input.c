@@ -73,7 +73,7 @@ status get_int(int *n) {
     }
   }
 
-  *n = val;
+  *n = (int)val;
   free(line);
   return OK;
 }
@@ -90,6 +90,7 @@ status get_size_t(size_t *n) {
       val = strtoul(line, &endptr, 10);
       if ((errno == ERANGE) || (line[0] == '-')) {
         printf("Число вне допустимых значений!\n");
+        errno = 0;
       } else if ((endptr == line) || (*endptr != '\n' && *endptr != '\0')) {
         printf("Надо ввести целое число!\n");
       } else {
@@ -105,3 +106,18 @@ status get_size_t(size_t *n) {
   free(line);
   return OK;
 }
+status get_int_limited(int *a, int min, int max) {
+  char run = 1;
+  status stat;
+  while (run) {
+    stat = get_int(a);
+    if (stat == OK) {
+      if (!(*a <= max && *a >= min)) {
+        printf("Число должно быть не меньше %d и не больше %d!\n", min, max);
+      }
+    } else {
+      return stat;
+    }
+  }
+}
+status get_size_t_limited(size_t *a, size_t min, size_t max);

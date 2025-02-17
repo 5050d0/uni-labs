@@ -1,3 +1,4 @@
+#include "irrmat.h"
 #include "misc.h"
 #include <stdio.h>
 #include <stdlib.h>
