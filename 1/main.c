@@ -5,40 +5,43 @@
 #include <stdlib.h>
 
 void err();
-status task(int *, Matrix *);
-void task_print(int *, size_t);
+status task(Line *, Matrix *);
+status end(status, Line *, Matrix *);
 
 int main() {
   Matrix mat = {0, NULL};
-  int *answer = NULL;
+  Line answer = {0, NULL};
   if (matrix_input(&mat) != OK) {
-    err();
-    goto END;
+    return (end(ERR, &answer, &mat));
   }
   printf("Матрица:\n");
   matrix_print(&mat);
 
-  answer = malloc(sizeof(int) * mat.lines);
-  if (answer == NULL) {
-    err();
-    goto END;
+  answer.n = mat.lines;
+  answer.arr = malloc(sizeof(int) * mat.lines);
+
+  if (answer.arr == NULL) {
+    return (end(ERR, &answer, &mat));
   }
-  if (task(answer, &mat) != OK) {
-    err();
-    goto END;
+  if (task(&answer, &mat) != OK) {
+    return (end(ERR, &answer, &mat));
   }
   printf("Ответ:\n");
-  task_print(answer, mat.lines);
+  line_print(&answer);
 
-END:
-  free(answer);
-  matrix_free(&mat);
-
-  return 0;
+  return end(OK, &answer, &mat);
+}
+status end(status stat, Line *answer, Matrix *mat) {
+  if (stat != OK) {
+    err();
+  }
+  matrix_free(mat);
+  line_free(answer);
+  return stat;
 }
 void err() { printf("Прекращение работы!\n"); }
 
-status task(int *arr, Matrix *mat) {
+status task(Line *ans, Matrix *mat) {
   for (size_t i = 0; i < mat->lines; i++) {
     size_t ind = 0;
     for (size_t j = 0; j < mat->matr[i].n; j++) {
@@ -48,15 +51,9 @@ status task(int *arr, Matrix *mat) {
       }
     }
     if (mat->matr[i].n) {
-      arr[i] = mat->matr[i].arr[ind];
+      ans->arr[i] = mat->matr[i].arr[ind];
     }
   }
 
   return OK;
-}
-void task_print(int *arr, size_t len) {
-  for (size_t i = 0; i < len; i++) {
-    printf("%d ", arr[i]);
-  }
-  printf("\n");
 }

@@ -1,12 +1,22 @@
+#include "irrmat.h"
 #include "input.h"
 #include "misc.h"
 #include <stdio.h>
 #include <stdlib.h>
 
 status matrix_input(Matrix *mat) {
-  printf("Введите количество строк матрицы:");
-  if (get_size_t(&mat->lines) != OK) {
-    return ERR;
+
+  char cont = 0;
+  while (cont != 1) {
+    printf("Введите количество строк матрицы:");
+    if (get_size_t(&mat->lines) != OK) {
+      return ERR;
+    }
+    if (mat->lines > 0)
+      cont = 1;
+    else {
+      printf("Количество строк в матрице больше нуля!\n");
+    }
   }
   mat->matr = calloc(mat->lines, sizeof(Line));
   if (mat->matr == NULL)
@@ -46,12 +56,15 @@ void matrix_free(Matrix *mat) {
   }
   free(mat->matr);
 }
+void line_print(Line *line) {
+  for (size_t j = 0; j < line->n; j++) {
+    printf("%d\t", line->arr[j]);
+  }
+  printf("\n");
+}
+void line_free(Line *line) { free(line->arr); }
 void matrix_print(Matrix *mat) {
   for (size_t i = 0; i < mat->lines; i++) {
-    for (size_t j = 0; j < mat->matr[i].n; j++) {
-      printf("%d\t", mat->matr[i].arr[j]);
-    }
-
-    printf("\n");
+    line_print(&mat->matr[i]);
   }
 }

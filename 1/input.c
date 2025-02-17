@@ -1,6 +1,9 @@
 #include "misc.h"
+#include <errno.h>
+#include <limits.h>
 #include <stdio.h>
-int get_int(int *n) {
+#include <stdlib.h>
+/*int get_int(int *n) {
 
   int code;
   int status = -1;
@@ -22,7 +25,7 @@ int get_int(int *n) {
     }
   }
   return status == 3 ? ERR : OK;
-}
+}*//*
 int get_size_t(size_t *n) {
 
   int code;
@@ -45,4 +48,60 @@ int get_size_t(size_t *n) {
     }
   }
   return status == 3 ? ERR : OK;
+}*/
+status get_int(int *n) {
+  long val;
+  char *line = NULL;
+  size_t len = 0;
+  char *endptr = NULL;
+  ssize_t read;
+  char success = 0;
+  while (success != 1) {
+    read = getline(&line, &len, stdin);
+    if (read != -1) {
+      val = strtol(line, &endptr, 10);
+      if ((errno == ERANGE) || (val < INT_MIN) || (val > INT_MAX)) {
+        printf("Число вне допустимых значений!\n");
+      } else if ((endptr == line) || (*endptr != '\n' && *endptr != '\0')) {
+        printf("Надо ввести целое число!\n");
+      } else {
+        success = 1;
+      }
+    } else {
+      free(line);
+      return ERR;
+    }
+  }
+
+  *n = val;
+  free(line);
+  return OK;
+}
+status get_size_t(size_t *n) {
+  unsigned long long val;
+  char *line = NULL;
+  size_t len = 0;
+  char *endptr = NULL;
+  ssize_t read;
+  char success = 0;
+  while (success != 1) {
+    read = getline(&line, &len, stdin);
+    if (read != -1) {
+      val = strtoul(line, &endptr, 10);
+      if ((errno == ERANGE) || (line[0] == '-')) {
+        printf("Число вне допустимых значений!\n");
+      } else if ((endptr == line) || (*endptr != '\n' && *endptr != '\0')) {
+        printf("Надо ввести целое число!\n");
+      } else {
+        success = 1;
+      }
+    } else {
+      free(line);
+      return ERR;
+    }
+  }
+
+  *n = val;
+  free(line);
+  return OK;
 }
