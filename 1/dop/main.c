@@ -1,7 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#include "input.h"
 #include "irrmat.h"
 #include "misc.h"
 #include <readline/readline.h>

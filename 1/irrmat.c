@@ -15,7 +15,7 @@ status matrix_input(Matrix *mat) {
   Line line;
   for (size_t i = 0; i < mat->lines; i++) {
 
-    printf("Введите количество элементов в %lu-ой строке матрицы:", i);
+    printf("Введите количество элементов в %lu-ой строке матрицы:", i + 1);
     line.n = 0;
     while (line.n == 0) {
       if (get_size_t(&line.n) != OK) {
@@ -29,7 +29,7 @@ status matrix_input(Matrix *mat) {
     if (line.arr == NULL)
       return ERR;
     for (size_t j = 0; j < line.n; j++) {
-      printf("Введите %lu-ый элемент в %lu-ой строке матрицы:", j, i);
+      printf("Введите %lu-ый элемент в %lu-ой строке матрицы:", j + 1, i + 1);
       if (get_int(&line.arr[j]) != OK) {
         return ERR;
       }
