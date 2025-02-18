@@ -6,6 +6,7 @@
 #include <readline/readline.h>
 
 void err();
+status end(status stat, Matrix *answer, Matrix *mat);
 
 int main() {
 
@@ -16,22 +17,24 @@ int main() {
   Matrix answer = {destname, 1, NULL};
 
   if (matrix_read(&mat) != OK) {
-    err();
-    goto END;
+    return end(ERR, &answer, &mat);
   }
   printf("Матрица:\n");
   matrix_print(&mat);
 
   if (matrix_task(&mat, &answer) != OK) {
-    err();
-    goto END;
+    return end(ERR, &answer, &mat);
   }
   printf("Ответ:\n");
   matrix_print(&answer);
-END:
-  matrix_free(&answer);
-  matrix_free(&mat);
-
-  return 0;
+  return end(OK, &answer, &mat);
+}
+status end(status stat, Matrix *answer, Matrix *mat) {
+  if (stat != OK) {
+    err();
+  }
+  matrix_free(mat);
+  matrix_free(answer);
+  return stat;
 }
 void err() { printf("Прекращение работы!\n"); }

@@ -1,22 +1,15 @@
 #include "irrmat.h"
 #include "input.h"
 #include "misc.h"
+#include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 
 status matrix_input(Matrix *mat) {
 
-  char cont = 0;
-  while (cont != 1) {
-    printf("Введите количество строк матрицы:");
-    if (get_size_t(&mat->lines) != OK) {
-      return ERR;
-    }
-    if (mat->lines > 0)
-      cont = 1;
-    else {
-      printf("Количество строк в матрице больше нуля!\n");
-    }
+  printf("Введите количество строк матрицы:");
+  if (get_size_t_limited(&mat->lines, 1, ULONG_MAX) != OK) { //
+    return ERR;
   }
   mat->matr = malloc(mat->lines * sizeof(Line));
 
@@ -27,13 +20,8 @@ status matrix_input(Matrix *mat) {
 
     printf("Введите количество элементов в %lu-ой строке матрицы:", i + 1);
     line.n = 0;
-    while (line.n == 0) {
-      if (get_size_t(&line.n) != OK) {
-        return ERR;
-      }
-      if (line.n == 0) {
-        printf("Число элементов в строке не может быть равно 0!\n");
-      }
+    if (get_size_t_limited(&line.n, 1, ULONG_MAX) != OK) {
+      return ERR;
     }
     line.arr = malloc(sizeof(int) * line.n);
     if (line.arr == NULL)
