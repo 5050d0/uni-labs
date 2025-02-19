@@ -15,19 +15,15 @@ status get_int(int *n) {
   while (success != 1) {
     read = getline(&line, &len, stdin);
     old = line;
-
     if (read != -1) {
       line = strtok(line, " \t");
       val = strtol(line, &endptr, 10);
-      len = len + line - old;
       if ((errno == ERANGE) || (val < INT_MIN) || (val > INT_MAX)) {
         printf("Число вне допустимых значений!\n");
-        free(old);
         errno = 0;
       } else if ((endptr == line) || (*endptr != '\n' && *endptr != '\0') ||
-                 ((endptr - len) != line)) {
+                 (strtok(NULL, " \t") != NULL)) {
         printf("Надо ввести целое число!\n");
-        free(old);
       } else {
         success = 1;
       }
@@ -52,16 +48,15 @@ status get_size_t(size_t *n) {
   while (success != 1) {
     read = getline(&line, &len, stdin);
     old = line;
-    line = strtok(line, " \t");
     if (read != -1) {
+      line = strtok(line, " \t");
       val = strtoul(line, &endptr, 10);
       if ((errno == ERANGE) || (line[0] == '-')) {
         printf("Число вне допустимых значений!\n");
         errno = 0;
-        free(old);
-      } else if ((endptr == line) || (*endptr != '\n' && *endptr != '\0')) {
+      } else if ((endptr == line) || (*endptr != '\n' && *endptr != '\0') ||
+                 (strtok(NULL, " \t") != NULL)) {
         printf("Надо ввести целое число!\n");
-        free(old);
       } else {
         success = 1;
       }

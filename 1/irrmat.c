@@ -1,5 +1,5 @@
-#include "irrmat.h"
 #include "input.h"
+#include "irrmat.h"
 #include "misc.h"
 #include <limits.h>
 #include <stdio.h>
@@ -12,7 +12,7 @@ status matrix_input(Matrix *mat) {
   if (get_size_t_limited(&targetlines, 1, ULONG_MAX) != OK) { //
     return ERR;
   }
-  mat->matr = malloc(mat->lines * sizeof(Line));
+  mat->matr = malloc(targetlines * sizeof(Line));
 
   if (mat->matr == NULL)
     return ERR;
