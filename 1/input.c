@@ -4,52 +4,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-/*int get_int(int *n) {
-
-  int code;
-  int status = -1;
-  while (((status != 0) & (status != 3))) {
-    code = scanf("%d", n);
-    if (getchar() != '\n' && code != EOF)
-      code = 0;
-    switch (code) {
-    case EOF:
-      status = 3;
-      break;
-    case 1:
-      status = 0;
-      break;
-    default:
-      printf("Надо ввести целое число!\n");
-      scanf("%*[^\n]");
-      break;
-    }
-  }
-  return status == 3 ? ERR : OK;
-}*//*
-int get_size_t(size_t *n) {
-
-  int code;
-  int status = -1;
-  while (((status != 0) & (status != 3))) {
-    code = scanf("%lu", n);
-    if (getchar() != '\n' && code != EOF)
-      code = 0;
-    switch (code) {
-    case EOF:
-      status = 3;
-      break;
-    case 1:
-      status = 0;
-      break;
-    default:
-      printf("Надо ввести неотрицательное число!\n");
-      scanf("%*[^\n]");
-      break;
-    }
-  }
-  return status == 3 ? ERR : OK;
-}*/
 status get_int(int *n) {
   long val;
   char *line = NULL;
@@ -61,14 +15,17 @@ status get_int(int *n) {
   while (success != 1) {
     read = getline(&line, &len, stdin);
     old = line;
+
     if (read != -1) {
       line = strtok(line, " \t");
       val = strtol(line, &endptr, 10);
+      len = len + line - old;
       if ((errno == ERANGE) || (val < INT_MIN) || (val > INT_MAX)) {
         printf("Число вне допустимых значений!\n");
         free(old);
         errno = 0;
-      } else if ((endptr == line) || (*endptr != '\n' && *endptr != '\0')) {
+      } else if ((endptr == line) || (*endptr != '\n' && *endptr != '\0') ||
+                 ((endptr - len) != line)) {
         printf("Надо ввести целое число!\n");
         free(old);
       } else {
