@@ -39,7 +39,7 @@ status end(status stat, Line *answer, Matrix *mat) {
   line_free(answer);
   return stat;
 }
-void err() { printf("Прекращение работы!\n"); }
+void err() { printf("Ошибка!\nПрекращение работы!\n"); }
 
 status task(Line *ans, Matrix *mat) {
   for (size_t i = 0; i < mat->lines; i++) {

@@ -11,7 +11,7 @@ status matrix_input(Matrix *mat) {
   if (get_size_t_limited(&mat->lines, 1, ULONG_MAX) != OK) { //
     return ERR;
   }
-  mat->matr = malloc(mat->lines * sizeof(Line));
+  mat->matr = calloc(mat->lines, sizeof(Line));
 
   if (mat->matr == NULL)
     return ERR;
