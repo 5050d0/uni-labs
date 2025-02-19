@@ -7,16 +7,17 @@
 
 status matrix_input(Matrix *mat) {
 
+  size_t targetlines = 0;
   printf("Введите количество строк матрицы:");
-  if (get_size_t_limited(&mat->lines, 1, ULONG_MAX) != OK) { //
+  if (get_size_t_limited(&targetlines, 1, ULONG_MAX) != OK) { //
     return ERR;
   }
-  mat->matr = calloc(mat->lines, sizeof(Line));
+  mat->matr = malloc(mat->lines * sizeof(Line));
 
   if (mat->matr == NULL)
     return ERR;
   Line line;
-  for (size_t i = 0; i < mat->lines; i++) {
+  for (size_t i = 0; i < targetlines; i++) {
 
     printf("Введите количество элементов в %lu-ой строке матрицы:", i + 1);
     line.n = 0;
@@ -29,11 +30,13 @@ status matrix_input(Matrix *mat) {
     for (size_t j = 0; j < line.n; j++) {
       printf("Введите %lu-ый элемент в %lu-ой строке матрицы:", j + 1, i + 1);
       if (get_int(&line.arr[j]) != OK) {
+        free(line.arr);
         return ERR;
       }
     }
 
     mat->matr[i] = line;
+    mat->lines = i + 1;
   }
 
   return OK;
@@ -41,7 +44,7 @@ status matrix_input(Matrix *mat) {
 void matrix_free(Matrix *mat) {
   if (mat->matr != NULL) {
     for (size_t i = 0; i < mat->lines; i++) {
-      free(mat->matr[i].arr);
+      line_free(&mat->matr[i]);
     }
     free(mat->matr);
   }

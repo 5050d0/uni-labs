@@ -61,8 +61,8 @@ status get_int(int *n) {
   while (success != 1) {
     read = getline(&line, &len, stdin);
     old = line;
-    line = strtok(line, " \t");
     if (read != -1) {
+      line = strtok(line, " \t");
       val = strtol(line, &endptr, 10);
       if ((errno == ERANGE) || (val < INT_MIN) || (val > INT_MAX)) {
         printf("Число вне допустимых значений!\n");
@@ -76,7 +76,6 @@ status get_int(int *n) {
       }
     } else {
       free(old);
-      free(line);
       return ERR;
     }
   }
