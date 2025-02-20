@@ -11,6 +11,7 @@ typedef struct Matrix {
   char *filename;
   size_t lines;
   FILE *file;
+  Line* arr;
 } Matrix;
 
 status matrix_read(Matrix *mat);

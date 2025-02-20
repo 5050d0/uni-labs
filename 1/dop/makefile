@@ -1,4 +1,4 @@
-FLAGS = -Wpedantic -Wall -Wextra -g -O0
+FLAGS = -Wpedantic -Wall -Wextra -g -O1
 
 binary: main.o irrmat.o
 	gcc -o runprog.a main.o irrmat.o -lreadline $(FLAGS)

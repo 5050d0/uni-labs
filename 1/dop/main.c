@@ -13,8 +13,8 @@ int main() {
   char *srcname = readline("Введите имя файла с исходной матрицей:");
   char *destname =
       readline("Введите имя файла для записи результирующей матрицы:");
-  Matrix mat = {srcname, 0, NULL};
-  Matrix answer = {destname, 1, NULL};
+  Matrix mat = {srcname, 0, NULL, NULL};
+  Matrix answer = {destname, 1, NULL, NULL};
 
   if (matrix_read(&mat) != OK) {
     return end(ERR, &answer, &mat);
@@ -23,6 +23,9 @@ int main() {
   matrix_print(&mat);
 
   if (matrix_task(&mat, &answer) != OK) {
+    return end(ERR, &answer, &mat);
+  }
+  if (matrix_read(&answer) != OK) {
     return end(ERR, &answer, &mat);
   }
   printf("Ответ:\n");
