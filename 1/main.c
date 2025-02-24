@@ -45,7 +45,7 @@ status task(Line *ans, Matrix *mat) {
   for (size_t i = 0; i < mat->lines; i++) {
     size_t ind = 0;
     for (size_t j = 0; j < mat->matr[i].n; j++) {
-      if (mat->matr[i].arr[j] < 0) {
+      if (mat->matr[i].arr[j] <= 0) {
         ind = mat->matr[i].n - 1;
         break;
       }
