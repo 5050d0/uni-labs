@@ -13,6 +13,10 @@ int main() {
   char *srcname = readline("Введите имя файла с исходной матрицей:");
   char *destname =
       readline("Введите имя файла для записи результирующей матрицы:");
+  if ((srcname == NULL) || (destname == NULL) || (strlen(srcname) <= 0) ||
+      (strlen(destname) <= 0)) {
+    return 1;
+  }
   Matrix mat = {srcname, 0, NULL, NULL};
   Matrix answer = {destname, 1, NULL, NULL};
 
