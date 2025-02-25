@@ -7,24 +7,21 @@ typedef struct Node {
 
 typedef struct Stack {
   Node *head;
-};
+} Stack;
 
 Stack *stack_new() { return calloc(sizeof(Stack), 1); }
-void stack_free(Stack *st) {
+void stack_free(Stack *st, char freevals, void (*func)(void *)) {
   if (st == NULL) {
     return;
   }
-  if (st->head == NULL) {
-    free(st);
-    return;
+
+  void *b;
+  while ((b = stack_pop(st)) != NULL) {
+    if (freevals)
+      func(b);
   }
-  Node *b;
-  for (Node *curr = st->head; curr->next != NULL; curr = b) {
-    b = curr->next;
-    free(curr);
-  }
-  free(b);
   free(st);
+  return;
 }
 
 void *stack_pop(Stack *st) {
