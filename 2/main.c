@@ -41,14 +41,26 @@ int main() {
 
     case 1:
       printf("Введите каталог, в который надо перейти:");
-      cat_move(st, &currdir);
+      switch (cat_move(st, &currdir)) {
+
+      case ERR_OOM:
+        printf("Закончилось место в стеке!\n");
+        break;
+      case ERR:
+        printf("Ошибка!\n");
+        run = 0;
+        break;
+      }
       cat_print(currdir);
       break;
     case 2:
       cat_print(currdir);
       break;
     case 3:
-      cat_back(st, &currdir);
+      if (cat_back(st, &currdir) != OK) {
+        printf("Ошибка!\n");
+        run = 0;
+      }
       cat_print(currdir);
       break;
     }
