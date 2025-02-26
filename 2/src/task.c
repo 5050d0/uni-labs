@@ -22,7 +22,7 @@ status cat_move(Stack *st, DIR **ptr) {
   if (item == NULL)
     return ERR;
   item->dir = *ptr;
-  realpath(line, item->path);
+  realpath(".", item->path);
   stack_push(st, item);
   *ptr = opendir(line);
   if (*ptr == NULL) {
