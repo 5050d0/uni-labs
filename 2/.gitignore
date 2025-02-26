@@ -2,3 +2,5 @@
 [M,m]akefile
 CmakeFiles/
 build/
+compile_commands.json
+.cache/
