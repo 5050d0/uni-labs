@@ -7,8 +7,10 @@
 #include "task.h"
 
 #define MENU                                                                   \
-  "Выберите дейcтвие:\n1. Перейти в каталог\n2. Вывести содержимое текущего "  \
-  "каталога\n3. Перейти в предыдущий каталог\nВведите число (1-3):"
+  "\nВыберите дейcтвие:\n1. Перейти в каталог\n2. Вывести содержимое "         \
+  "текущего "                                                                  \
+  "каталога\n3. Перейти в предыдущий каталог\n4. Выйти из программы\nВведите " \
+  "число (1-4):"
 
 status menu(int *);
 
@@ -55,6 +57,10 @@ int main() {
       }
       cat_print(currdir);
       break;
+    case 4:
+      printf("Завершение работы...\n");
+      run = 0;
+      break;
     }
   }
   closedir(currdir);
@@ -65,5 +71,5 @@ int main() {
 }
 status menu(int *a) {
   printf(MENU);
-  return get_int_limited(a, 1, 3);
+  return get_int_limited(a, 1, 4);
 }
