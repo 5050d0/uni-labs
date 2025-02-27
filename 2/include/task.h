@@ -11,11 +11,9 @@
 #include "stack.h"
 
 typedef struct Item {
-  DIR *dir;
   char path[PATH_MAX];
 } Item;
 
 status cat_move(Stack *, DIR **);
 status cat_print(DIR *);
 status cat_back(Stack *, DIR **);
-void free_item(Item *);

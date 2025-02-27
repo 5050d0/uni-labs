@@ -10,15 +10,15 @@ typedef struct Stack {
 } Stack;
 
 Stack *stack_new() { return calloc(sizeof(Stack), 1); }
-void stack_free(Stack *st, char freevals, void (*func)(void *)) {
+void stack_free(Stack *st, char freevals ) {
+  
   if (st == NULL) {
     return;
   }
-
   void *b;
   while ((b = stack_pop(st)) != NULL) {
     if (freevals)
-      func(b);
+      free(b);
   }
   free(st);
   return;

@@ -1,9 +1,11 @@
+#include "dirent.h"
 #include "task.h"
 
 status cat_move(Stack *st, DIR **ptr) {
   char *line = NULL;
   size_t n = 0;
   ssize_t t;
+
   while (1) {
     t = getline(&line, &n, stdin);
     if (t == -1) {
@@ -16,14 +18,16 @@ status cat_move(Stack *st, DIR **ptr) {
       printf("Надо ввести имя директории!\nВведите имя директории:");
     }
   }
+
   char *oline = line;
   line = strtok(line, "\n\t ");
   Item *item = malloc(sizeof(Item));
   if (item == NULL)
     return ERR;
-  item->dir = *ptr;
+  closedir(*ptr);
   realpath(".", item->path);
   stack_push(st, item);
+
   *ptr = opendir(line);
   if (*ptr == NULL) {
     switch (errno) {
@@ -44,8 +48,9 @@ status cat_move(Stack *st, DIR **ptr) {
       break;
     }
     errno = 0;
+
     Item *item = (Item *)stack_pop(st);
-    *ptr = item->dir;
+    *ptr = opendir(item->path);
     free(item);
   }
   chdir(line);
@@ -58,9 +63,10 @@ status cat_back(Stack *st, DIR **ptr) {
     printf("Нет предыдущего каталога!\n");
     return OK;
   }
+
   closedir(*ptr);
   chdir(item->path);
-  *ptr = item->dir;
+  *ptr = opendir(item->path);
   free(item);
   return OK;
 }
@@ -79,8 +85,4 @@ status cat_print(DIR *dir) {
   seekdir(dir, 0);
 
   return OK;
-}
-void free_item(Item *item) {
-  closedir(item->dir);
-  free(item);
 }

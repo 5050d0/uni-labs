@@ -15,16 +15,15 @@
 status menu(int *);
 
 int main() {
-
   DIR *currdir = opendir(".");
   char run = 1;
   Stack *st = stack_new();
-
   int a;
   while (run) {
     if (menu(&a) != OK) {
       a = -1;
     }
+
     switch (a) {
     case -1:
       printf("Прекращение работы!\n");
@@ -34,7 +33,6 @@ int main() {
     case 1:
       printf("Введите каталог, в который надо перейти:");
       switch (cat_move(st, &currdir)) {
-
       case ERR_OOM:
         printf("Закончилось место в стеке!\n");
         break;
@@ -45,11 +43,14 @@ int main() {
       case OK:
         break;
       }
+
       cat_print(currdir);
       break;
+
     case 2:
       cat_print(currdir);
       break;
+
     case 3:
       if (cat_back(st, &currdir) != OK) {
         printf("Ошибка!\n");
@@ -57,6 +58,7 @@ int main() {
       }
       cat_print(currdir);
       break;
+
     case 4:
       printf("Завершение работы...\n");
       run = 0;
@@ -64,11 +66,10 @@ int main() {
     }
   }
   closedir(currdir);
-  void (*func_ptr)(void *) = (void (*)(void *))free_item;
-  stack_free(st, 1, func_ptr);
-
+  stack_free(st, 1);
   return 0;
 }
+
 status menu(int *a) {
   printf(MENU);
   return get_int_limited(a, 1, 4);

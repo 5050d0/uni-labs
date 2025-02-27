@@ -12,6 +12,7 @@ status get_int(int *n) {
   ssize_t read;
   char success = 0;
   char *old;
+
   while (success != 1) {
     read = getline(&line, &len, stdin);
     old = line;
@@ -37,6 +38,7 @@ status get_int(int *n) {
   free(old);
   return OK;
 }
+
 status get_size_t(size_t *n) {
   unsigned long long val;
   char *line = NULL;
@@ -70,17 +72,14 @@ status get_size_t(size_t *n) {
   free(old);
   return OK;
 }
+
 status get_int_limited(int *a, int min, int max) {
   char run = 1;
   status stat;
   while (run) {
     stat = get_int(a);
-    if (stat == OK) {
-      if (!(*a <= max && *a >= min)) {
-        printf("Число должно быть не меньше %d и не больше %d!\n", min, max);
-      } else {
-        run = 0;
-      }
+    if ((stat == OK) && (!(*a <= max && *a >= min))) {
+      printf("Число должно быть не меньше %d и не больше %d!\n", min, max);
     } else {
       run = 0;
     }
@@ -88,22 +87,17 @@ status get_int_limited(int *a, int min, int max) {
 
   return stat;
 }
-status get_size_t_limited(size_t *a, size_t min, size_t max) {
 
+status get_size_t_limited(size_t *a, size_t min, size_t max) {
   char run = 1;
   status stat;
   while (run) {
     stat = get_size_t(a);
-    if (stat == OK) {
-      if (!(*a <= max && *a >= min)) {
-        printf("Число должно быть не меньше %lu и не больше %lu!\n", min, max);
-      } else {
-        run = 0;
-      }
+    if ((stat == OK) && (!(*a <= max && *a >= min))) {
+      printf("Число должно быть не меньше %lu и не больше %lu!\n", min, max);
     } else {
       run = 0;
     }
   }
-
   return stat;
 }
