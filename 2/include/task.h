@@ -11,7 +11,7 @@
 #include "stack.h"
 
 typedef struct Item {
-	char path[PATH_MAX];
+  char path[PATH_MAX];
 } Item;
 
 status cat_move(Stack *, DIR **);

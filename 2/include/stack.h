@@ -5,7 +5,7 @@
 typedef struct Stack Stack;
 
 Stack *stack_new();
-void stack_free(Stack *, char freevals);
+void stack_free(Stack *,char freevals);
 
 void *stack_pop(Stack *);
 void *stack_peek(Stack *);
