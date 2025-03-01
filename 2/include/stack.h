@@ -4,11 +4,11 @@
 
 typedef struct Stack Stack;
 
-Stack *stack_new();
-void stack_free(Stack *,char freevals);
+Stack* stack_new();
+void stack_free(Stack*, char freevals);
 
-void *stack_pop(Stack *);
-void *stack_peek(Stack *);
-status stack_push(Stack *, void *);
+void* stack_pop(Stack*);
+void* stack_peek(Stack*);
+status stack_push(Stack*, void*);
 
 #endif
