@@ -11,7 +11,7 @@ include_directories("include/")
 file(GLOB SOURCES "src/*.c")
 
 add_executable(runprog.a ${SOURCES})
-target_compile_options(runprog.a PRIVATE -Wall -Wextra -Wpedantic -Werror)
+add_compile_options(-Wall -Wextra -Wpedantic -Werror)
 
 if(STACK_TYPE STREQUAL "VEC")
     message(STATUS "Using vec impl of stack")
