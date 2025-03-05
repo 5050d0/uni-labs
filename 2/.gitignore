@@ -1,0 +1,6 @@
+*.[o,a,so,dll,lib,dylib]
+[M,m]akefile
+CmakeFiles/
+build/
+compile_commands.json
+.cache/
