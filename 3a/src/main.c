@@ -1,9 +1,7 @@
-#include <errno.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include "misc.h"
 #include "table.h"
-#include "input.h"
 #include "interactive.h"
 
 int main()

@@ -1,8 +1,9 @@
 #include "table.h"
 #include "misc.h"
+#include <cctype>
 #include <stdlib.h>
 #include <string.h>
-Table* table_new()
+Table* table_new(void)
 {
     return calloc(1, sizeof(Table));
 }
@@ -214,12 +215,16 @@ Table* table_read_tsv(FILE* file)
     ssize_t read;
     char* line = NULL;
     size_t len = 0;
+    char* endptr = NULL;
 
     while ((read = getline(&line, &len, file)) != -1) {
         char* field = strtok(line, "\t\n"); // release
         if (field == NULL)
             return NULL;
-        size_t release = strtoul(field, NULL, 10);
+        size_t release = strtoul(field, &endptr, 10);
+        if (endptr == field || (*endptr != '\0') || (!isdigit(field[0]))) {
+            return NULL;
+        }
 
         field = strtok(NULL, "\t\n"); // key
         if (field == NULL)
@@ -229,7 +234,11 @@ Table* table_read_tsv(FILE* file)
         field = strtok(NULL, "\t\n"); //val
         if (field == NULL)
             return NULL;
-        size_t info = strtoul(field, NULL, 10);
+        size_t info = strtoul(field, &endptr, 10);
+
+        if (endptr == field || (*endptr != '\0') || (!isdigit(field[0]))) {
+            return NULL;
+        }
 
         KeySpace* newnode = malloc(sizeof(KeySpace));
         if (newnode == NULL)

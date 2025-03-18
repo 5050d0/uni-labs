@@ -3,7 +3,7 @@
 #include <stdio.h>
 #include "misc.h"
 #include <string.h>
-
+#include <ctype.h>
 typedef struct KeySpace {
     char* key;
     size_t release;
@@ -14,7 +14,7 @@ typedef struct Table {
     KeySpace* ks;
 } Table;
 
-Table* table_new();
+Table* table_new(void);
 status table_insert(Table*, char* key, size_t* val);
 status table_delete(Table*, char* key);
 status table_delete_rel(Table*, char* key, size_t rel);
