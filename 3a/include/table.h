@@ -22,5 +22,5 @@ status table_compress(Table*, char* key);
 Table* table_get(Table*, char* key);
 Table* table_get_rel(Table*, char* key, size_t rel);
 status table_print(Table*);
-status table_read_tsv(Table*, FILE*);
+Table* table_read_tsv(FILE*);
 void table_free(Table*);

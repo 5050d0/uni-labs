@@ -203,14 +203,14 @@ Table* table_get_rel(Table* table, char* key, size_t rel)
     }
     return newtable;
 }
-status table_read_tsv(Table* table, FILE* file)
+Table* table_read_tsv(FILE* file)
 {
+    Table* table = malloc(sizeof(Table));
     if (table == NULL)
-        return ERR;
+        return table;
+    table->ks = NULL;
 
     KeySpace* lastnode = NULL;
-    for (lastnode = table->ks; lastnode != NULL; lastnode = lastnode->next)
-        ;
     ssize_t read;
     char* line = NULL;
     size_t len = 0;
@@ -218,25 +218,25 @@ status table_read_tsv(Table* table, FILE* file)
     while ((read = getline(&line, &len, file)) != -1) {
         char* field = strtok(line, "\t\n"); // release
         if (field == NULL)
-            return ERR;
+            return NULL;
         size_t release = strtoul(field, NULL, 10);
 
         field = strtok(NULL, "\t\n"); // key
         if (field == NULL)
-            return ERR;
+            return NULL;
         char* key = strdup(field);
 
         field = strtok(NULL, "\t\n"); //val
         if (field == NULL)
-            return ERR;
+            return NULL;
         size_t info = strtoul(field, NULL, 10);
 
         KeySpace* newnode = malloc(sizeof(KeySpace));
         if (newnode == NULL)
-            return ERR;
+            return NULL;
         newnode->info = malloc(sizeof(size_t));
         if (newnode->info == NULL)
-            return ERR;
+            return NULL;
         *newnode->info = info;
         newnode->key = key;
         newnode->release = release;
@@ -252,7 +252,7 @@ status table_read_tsv(Table* table, FILE* file)
     }
     free(line);
 
-    return OK;
+    return table;
 }
 status table_print(Table* table)
 {

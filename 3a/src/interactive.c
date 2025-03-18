@@ -1,4 +1,5 @@
 #include "interactive.h"
+#include "misc.h"
 
 status intr_insert(Table* table)
 {
@@ -65,6 +66,9 @@ status intr_get(Table* table)
 
     Table* newtable = table_get(table, key);
 
+    if (newtable != NULL && newtable->ks == NULL) {
+        return ERR_NOT_FOUND;
+    }
     if (table_print(newtable) != OK)
         return ERR;
     free(key);
@@ -84,20 +88,24 @@ status intr_get_rel(Table* table)
         return ERR;
 
     Table* newtable = table_get_rel(table, key, rel);
+    if (newtable != NULL && newtable->ks == NULL) {
+        return ERR_NOT_FOUND;
+    }
     if (table_print(newtable) != OK)
         return ERR;
     table_free(newtable);
     free(key);
     return OK;
 }
-status intr_read_tsv(Table* table)
+Table* intr_read_tsv()
 {
     char* filename;
     printf("Enter filename:");
     if (get_key(&filename) != OK)
-        return ERR;
+        return NULL;
 
     FILE* file = fopen(filename, "r");
+    free(filename);
     if (file == NULL) {
         switch (errno) {
         case EACCES:
@@ -116,12 +124,11 @@ status intr_read_tsv(Table* table)
             printf("Error accessing file!\n");
             break;
         }
-
-        return ERR;
+        return NULL;
     } else {
-        status st = table_read_tsv(table, file);
+        Table* table = table_read_tsv(file);
         fclose(file);
-        return st;
+        return table;
     }
 }
 size_t menu()

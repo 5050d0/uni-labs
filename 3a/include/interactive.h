@@ -14,7 +14,7 @@ status intr_delete_rel(Table* table);
 status intr_compress(Table* table);
 status intr_get(Table* table);
 status intr_get_rel(Table* table);
-status intr_read_tsv(Table* table);
+Table* intr_read_tsv();
 
 #define MENU                                   \
     "Menu:\n\t1. Print table\n"                \
