@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include "misc.h"
+#include <string.h>
 
 typedef struct KeySpace {
     char* key;
@@ -21,5 +22,5 @@ status table_compress(Table*, char* key);
 Table* table_get(Table*, char* key);
 Table* table_get_rel(Table*, char* key, size_t rel);
 status table_print(Table*);
-status table_read_csv(Table*, FILE*);
+status table_read_tsv(Table*, FILE*);
 void table_free(Table*);
