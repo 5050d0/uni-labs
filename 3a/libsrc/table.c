@@ -110,15 +110,11 @@ status table_compress(Table* table, char* key)
     KeySpace *node, *temp;
     size_t found = 0;
     size_t maxrel = 0;
-    for (node = table->ks; node->next != NULL; node = node->next) {
+    for (node = table->ks; node != NULL; node = node->next) {
         if (strcmp(node->key, key) == 0) {
             found++;
             maxrel = node->release;
         }
-    }
-    if (strcmp(node->key, key) == 0) {
-        found++;
-        maxrel = node->release;
     }
     if (!found) {
         return ERR_NOT_FOUND;
