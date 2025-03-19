@@ -1,6 +1,5 @@
 #include "table.h"
 #include "misc.h"
-#include <cctype>
 #include <stdlib.h>
 #include <string.h>
 Table* table_new(void)
