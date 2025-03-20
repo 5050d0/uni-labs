@@ -11,7 +11,7 @@ typedef struct Stack {
 
 Stack* stack_new()
 {
-    return calloc(1, sizeof(Stack));
+    return calloc(sizeof(Stack), 1);
 }
 void stack_free(Stack* st, char freevals)
 {

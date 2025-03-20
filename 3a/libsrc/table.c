@@ -88,7 +88,7 @@ status table_delete_rel(Table* table, char* key, size_t rel)
     }
     node = table->ks;
     while (node->next != NULL) {
-        if (strcmp(node->next->key, key) == 0) {
+        if (node->next->release == rel && strcmp(node->next->key, key) == 0) {
             temp = node->next;
             node->next = node->next->next;
             free(temp->info);
