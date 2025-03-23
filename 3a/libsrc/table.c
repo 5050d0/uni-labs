@@ -14,23 +14,16 @@ status table_insert(Table* table, char* key, size_t* val)
     newnode->key = key;
     newnode->release = 0;
     newnode->info = val;
-    newnode->next = NULL;
+    newnode->next = table->ks;
+    table->ks = newnode;
 
-    if (table->ks == NULL) {
-        table->ks = newnode;
-    } else {
-        KeySpace* node;
-        for (node = table->ks; node->next != NULL; node = node->next) {
-            if (strcmp(key, node->key) == 0) {
-                newnode->release = node->release + 1;
-            }
-        }
+    KeySpace* node;
+    for (node = newnode->next; node; node = node->next) {
         if (strcmp(key, node->key) == 0) {
             newnode->release = node->release + 1;
+            break;
         }
-        node->next = newnode;
     }
-
     return OK;
 }
 status table_delete(Table* table, char* key)
@@ -40,32 +33,19 @@ status table_delete(Table* table, char* key)
     if (table->ks == NULL)
         return ERR_NOT_FOUND;
     char deleted = 0;
-    KeySpace* node;
-    KeySpace* temp;
-    while (table->ks != NULL && strcmp(table->ks->key, key) == 0) {
-        node = table->ks;
-        table->ks = table->ks->next;
-        free(node->info);
-        free(node->key);
-        free(node);
-        deleted = 1;
-    }
-    if (table->ks == NULL)
-        return OK;
-    node = table->ks;
-    while (node->next != NULL) {
-        if (strcmp(node->next->key, key) == 0) {
-            temp = node->next;
-            node->next = node->next->next;
-            free(temp->info);
-            free(temp->key);
-            free(temp);
+
+    KeySpace** ptrptr = &table->ks;
+    for (KeySpace* node = *ptrptr; node != NULL; node = *ptrptr) {
+        if (strcmp(node->key, key) == 0) {
+            *ptrptr = node->next;
+            free(node->info);
+            free(node->key);
+            free(node);
             deleted = 1;
         } else {
-            node = node->next;
+            ptrptr = &node->next;
         }
     }
-
     if (!deleted)
         return ERR_NOT_FOUND;
     return OK;
@@ -77,26 +57,16 @@ status table_delete_rel(Table* table, char* key, size_t rel)
     if (table->ks == NULL)
         return ERR_NOT_FOUND;
 
-    KeySpace *node = NULL, *temp;
-    if (strcmp(table->ks->key, key) == 0 && table->ks->release == rel) {
-        node = table->ks;
-        table->ks = table->ks->next;
-        free(node->info);
-        free(node->key);
-        free(node);
-        return OK;
-    }
-    node = table->ks;
-    while (node->next != NULL) {
-        if (node->next->release == rel && strcmp(node->next->key, key) == 0) {
-            temp = node->next;
-            node->next = node->next->next;
-            free(temp->info);
-            free(temp->key);
-            free(temp);
+    KeySpace** ptrptr = &table->ks;
+    for (KeySpace* node = *ptrptr; node != NULL; node = *ptrptr) {
+        if (strcmp(node->key, key) == 0 && rel == node->release) {
+            *ptrptr = node->next;
+            free(node->info);
+            free(node->key);
+            free(node);
             return OK;
         } else {
-            node = node->next;
+            ptrptr = &node->next;
         }
     }
     return ERR_NOT_FOUND;
@@ -110,15 +80,12 @@ status table_compress(Table* table, char* key)
     KeySpace *node, *temp;
     size_t found = 0;
     size_t maxrel = 0;
-    for (node = table->ks; node->next != NULL; node = node->next) {
+    for (node = table->ks; node != NULL; node = node->next) {
         if (strcmp(node->key, key) == 0) {
             found++;
             maxrel = node->release;
+            break;
         }
-    }
-    if (strcmp(node->key, key) == 0) {
-        found++;
-        maxrel = node->release;
     }
     if (!found) {
         return ERR_NOT_FOUND;
@@ -189,16 +156,22 @@ Table* table_get_rel(Table* table, char* key, size_t rel)
 
     KeySpace* node;
     for (node = table->ks; node != NULL; node = node->next) {
-        if (strcmp(node->key, key) == 0 && node->release == rel) {
-            newtable->ks = malloc(sizeof(KeySpace));
-            if (newtable->ks == NULL)
-                return newtable;
-            newtable->ks->info = malloc(sizeof(size_t));
-            *newtable->ks->info = *node->info;
-            newtable->ks->key = strdup(node->key);
-            newtable->ks->next = NULL;
-            newtable->ks->release = rel;
-            break;
+        if (strcmp(node->key, key) == 0) {
+            if (node->release == rel) {
+                newtable->ks = malloc(sizeof(KeySpace));
+                if (newtable->ks == NULL)
+                    return newtable;
+                newtable->ks->info = malloc(sizeof(size_t));
+                *newtable->ks->info = *node->info;
+                newtable->ks->key = strdup(node->key);
+                newtable->ks->next = NULL;
+                newtable->ks->release = rel;
+                break;
+            } else {
+                if (node->release < rel) {
+                    break;
+                }
+            }
         }
     }
     return newtable;

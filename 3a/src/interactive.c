@@ -3,16 +3,17 @@
 
 status intr_insert(Table* table)
 {
+    status t;
     char* key;
     size_t* val = malloc(sizeof(size_t));
     if (val == NULL)
         return ERR;
 
     printf("Enter key:");
-    if (get_key(&key) != OK) {
+    if ((t = get_key(&key)) != OK) {
         free(key);
         free(val);
-        return ERR;
+        return t;
     }
     printf("Enter value:");
     if (get_size_t(val) != OK) {
@@ -25,9 +26,10 @@ status intr_insert(Table* table)
 status intr_delete(Table* table)
 {
     char* key;
+    status t;
     printf("Enter key:");
-    if (get_key(&key) != OK)
-        return ERR;
+    if ((t = get_key(&key)) != OK)
+        return t;
 
     status st = table_delete(table, key);
     free(key);
@@ -36,9 +38,10 @@ status intr_delete(Table* table)
 status intr_delete_rel(Table* table)
 {
     char* key;
+    status t;
     printf("Enter key:");
-    if (get_key(&key) != OK)
-        return ERR;
+    if ((t = get_key(&key)) != OK)
+        return t;
     size_t rel;
     printf("Enter release:");
     if (get_size_t(&rel) != OK)
@@ -49,20 +52,22 @@ status intr_delete_rel(Table* table)
 }
 status intr_compress(Table* table)
 {
+    status t;
     char* key;
     printf("Enter key:");
-    if (get_key(&key) != OK)
-        return ERR;
+    if ((t = get_key(&key)) != OK)
+        return t;
     status st = table_compress(table, key);
     free(key);
     return st;
 }
 status intr_get(Table* table)
 {
+    status t;
     char* key;
     printf("Enter key:");
-    if (get_key(&key) != OK)
-        return ERR;
+    if ((t = get_key(&key)) != OK)
+        return t;
 
     Table* newtable = table_get(table, key);
 
@@ -78,9 +83,10 @@ status intr_get(Table* table)
 status intr_get_rel(Table* table)
 {
     char* key;
+    status t;
     printf("Enter key:");
-    if (get_key(&key) != OK)
-        return ERR;
+    if ((t = get_key(&key)) != OK)
+        return t;
 
     size_t rel;
     printf("Enter release:");

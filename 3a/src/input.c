@@ -11,8 +11,16 @@ status get_key(char** ptr)
     size_t len = 0;
     ssize_t read = getline(&line, &len, stdin);
     if (read != -1) {
-        strtok(line, " \t\n");
-        *ptr = line;
+        if (strlen(line) < 2 || strchr(line, ' ') != NULL ||
+            strchr(line, '\t') != NULL) {
+            printf("Недопустимая строка!");
+            free(line);
+            *ptr = NULL;
+            return ERR_INPUT;
+        } else {
+            strtok(line, " \t\n");
+            *ptr = line;
+        }
     } else {
         free(line);
         *ptr = NULL;

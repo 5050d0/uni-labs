@@ -17,13 +17,13 @@ int main()
             printf("Exiting...\n");
             break;
         case 1:
-            if (table_print(table) != OK) {
+            if (table_print(table) == ERR) {
                 printf("Error printing the table!\n");
                 run = 0;
             }
             break;
         case 2:
-            if (intr_insert(table) != OK) {
+            if (intr_insert(table) == ERR) {
                 printf("Error inserting!\n");
                 run = 0;
             }
