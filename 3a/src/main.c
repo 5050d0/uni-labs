@@ -94,11 +94,12 @@ int main()
             }
             break;
         case 8:
-            table_free(table);
-            table = intr_read_tsv();
-            if (table == NULL) {
+            Table* newtable = intr_read_tsv();
+            if (newtable == NULL) {
                 printf("Error reading file!\n");
-                run = 0;
+            } else {
+                table_free(table);
+                table = newtable;
             }
             break;
         }

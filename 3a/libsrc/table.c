@@ -77,7 +77,7 @@ status table_compress(Table* table, char* key)
         return ERR;
     if (table->ks == NULL)
         return OK;
-    KeySpace *node, *temp;
+    KeySpace* node;
     size_t found = 0;
     size_t maxrel = 0;
     for (node = table->ks; node != NULL; node = node->next) {
@@ -90,28 +90,26 @@ status table_compress(Table* table, char* key)
     if (!found) {
         return ERR_NOT_FOUND;
     }
-    while (table->ks != NULL && strcmp(table->ks->key, key) == 0 &&
-           table->ks->release != maxrel) {
-        node = table->ks;
-        table->ks = table->ks->next;
-        free(node->info);
-        free(node->key);
-        free(node);
-    }
-    node = table->ks;
-    while (node->next != NULL) {
-        if ((node->next->release != maxrel) &&
-            strcmp(node->next->key, key) == 0) {
-            temp = node->next;
-            node->next = node->next->next;
-            free(temp->info);
-            free(temp->key);
-            free(temp);
+
+    KeySpace** ptrptr = &table->ks;
+    for (KeySpace* node = *ptrptr; node != NULL; node = *ptrptr) {
+        if (maxrel != node->release && strcmp(node->key, key) == 0) {
+            *ptrptr = node->next;
+            free(node->info);
+            free(node->key);
+            free(node);
         } else {
-            node = node->next;
+            ptrptr = &node->next;
         }
     }
+    // переделпть
     return OK;
+}
+void node_free(KeySpace* node)
+{
+    free(node->key);
+    free(node->info);
+    free(node);
 }
 Table* table_get(Table* table, char* key)
 {
@@ -125,15 +123,26 @@ Table* table_get(Table* table, char* key)
     KeySpace* node;
     for (node = table->ks; node != NULL; node = node->next) {
         if (strcmp(key, node->key) == 0) {
-            newnode = malloc(sizeof(KeySpace));
-            if (newnode == NULL)
+            newnode = calloc(1, sizeof(KeySpace));
+            if (newnode == NULL) {
+                table_free(table);
                 return NULL;
+            }
             newnode->info = malloc(sizeof(size_t));
-            if (newnode->info == NULL)
+            if (newnode->info == NULL) {
+                node_free(newnode);
+                table_free(table);
                 return NULL;
+            }
 
             *newnode->info = *node->info;
             newnode->key = strdup(node->key);
+            if (newnode->key == NULL) {
+                node_free(newnode);
+                table_free(table);
+                return NULL;
+            }
+
             newnode->release = node->release;
             newnode->next = NULL;
 
@@ -158,12 +167,24 @@ Table* table_get_rel(Table* table, char* key, size_t rel)
     for (node = table->ks; node != NULL; node = node->next) {
         if (strcmp(node->key, key) == 0) {
             if (node->release == rel) {
-                newtable->ks = malloc(sizeof(KeySpace));
-                if (newtable->ks == NULL)
-                    return newtable;
+                newtable->ks = calloc(1, sizeof(KeySpace));
+                if (newtable->ks == NULL) {
+                    table_free(newtable);
+                    return NULL;
+                }
                 newtable->ks->info = malloc(sizeof(size_t));
+                if (newtable->ks->info == NULL) {
+                    node_free(node);
+                    table_free(newtable);
+                    return NULL;
+                }
                 *newtable->ks->info = *node->info;
                 newtable->ks->key = strdup(node->key);
+                if (newtable->ks->key == NULL) {
+                    node_free(node);
+                    table_free(newtable);
+                    return NULL;
+                }
                 newtable->ks->next = NULL;
                 newtable->ks->release = rel;
                 break;
@@ -183,53 +204,47 @@ Table* table_read_tsv(FILE* file)
         return table;
     table->ks = NULL;
 
-    KeySpace* lastnode = NULL;
-    ssize_t read;
     char* line = NULL;
     size_t len = 0;
     char* endptr = NULL;
 
-    while ((read = getline(&line, &len, file)) != -1) {
+    while ((getline(&line, &len, file)) != -1) {
         char* field = strtok(line, "\t\n"); // release
         if (field == NULL)
             return NULL;
-        size_t release = strtoul(field, &endptr, 10);
-        if (endptr == field || (*endptr != '\0') || (!isdigit(field[0]))) {
+        // size_t release = strtoul(field, &endptr, 10);
+        // if (endptr == field || (*endptr != '\0') || (!isdigit(field[0]))) {
+        //     return NULL;
+        // }
+
+        // field = strtok(NULL, "\t\n"); // key
+        // if (field == NULL)
+        //     return NULL;
+        char* key = strdup(field);
+        if (key == NULL) {
+            table_free(table);
             return NULL;
         }
-
-        field = strtok(NULL, "\t\n"); // key
-        if (field == NULL)
-            return NULL;
-        char* key = strdup(field);
 
         field = strtok(NULL, "\t\n"); //val
-        if (field == NULL)
+        if (field == NULL) {
+            table_free(table);
             return NULL;
+        }
         size_t info = strtoul(field, &endptr, 10);
-
+        size_t* infp = malloc(sizeof(size_t));
+        *infp = info;
+        if (infp == NULL) {
+            table_free(table);
+            return NULL;
+        }
         if (endptr == field || (*endptr != '\0') || (!isdigit(field[0]))) {
+            free(infp);
+            table_free(table);
             return NULL;
         }
 
-        KeySpace* newnode = malloc(sizeof(KeySpace));
-        if (newnode == NULL)
-            return NULL;
-        newnode->info = malloc(sizeof(size_t));
-        if (newnode->info == NULL)
-            return NULL;
-        *newnode->info = info;
-        newnode->key = key;
-        newnode->release = release;
-        newnode->next = NULL;
-
-        if (table->ks == NULL) {
-            table->ks = newnode;
-            lastnode = newnode;
-        } else {
-            lastnode->next = newnode;
-            lastnode = newnode;
-        }
+        table_insert(table, key, infp);
     }
     free(line);
 
@@ -239,13 +254,21 @@ status table_print(Table* table)
 {
     if (table == NULL)
         return ERR;
-    if (table->ks == NULL)
+    if (table->ks == NULL) {
+        printf("Table is empty!\n");
         return OK;
+    }
     printf("Release\tKey\tVal\n");
     KeySpace* node;
-    for (node = table->ks; node->next != NULL; node = node->next) {
-        printf("%lu\t\"%s\"\t%lu\n", node->release, node->key, *node->info);
+    for (node = table->ks; node != NULL; node = node->next) {
+        node_print(node);
     }
+    return OK;
+}
+status node_print(KeySpace* node)
+{
+    if (node == NULL)
+        return ERR;
     printf("%lu\t\"%s\"\t%lu\n", node->release, node->key, *node->info);
     return OK;
 }

@@ -24,3 +24,6 @@ Table* table_get_rel(Table*, char* key, size_t rel);
 status table_print(Table*);
 Table* table_read_tsv(FILE*);
 void table_free(Table*);
+
+void node_free(KeySpace*);
+status node_print(KeySpace*);
