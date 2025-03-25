@@ -12,7 +12,7 @@ status intr_insert(Table* table);
 status intr_delete(Table* table);
 status intr_get(Table* table);
 Table* intr_read_bin();
-Table* intr_write_bin();
+status intr_write_bin(Table* table);
 
 #define MENU                               \
     "Menu:\n"                              \

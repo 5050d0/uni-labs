@@ -13,7 +13,10 @@ int main()
         return 0;
     }
     Table* table = table_new(size);
-    size_t a;
+    size_t a = 2;
+    a = get_next_prime(a);
+    printf("\n%lu\n", a);
+
     char run = 1;
     while (run == 1) {
         a = menu();
@@ -38,7 +41,7 @@ int main()
             if (intr_get(table) == ERR)
                 run = 0;
             break;
-        case 8:
+        case 5:
             Table* newtable = intr_read_bin();
             if (newtable == NULL) {
                 printf("Error reading file!\n");
@@ -46,6 +49,10 @@ int main()
                 table_free(table);
                 table = newtable;
             }
+            break;
+        case 6:
+            if (intr_write_bin(table) == ERR)
+                printf("Error reading file!\n");
             break;
         }
     }

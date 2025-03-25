@@ -35,12 +35,11 @@ size_t hash2(char* bytes, size_t len, size_t size)
 }
 size_t get_next_prime(size_t a)
 {
-    if (a % 2 == 0)
-        a++;
+    a += 1 + a % 2;
     while (!is_prime(a)) {
         a += 2;
     }
-    return a + 1;
+    return a;
 }
 char is_prime(size_t a)
 {
@@ -56,11 +55,10 @@ char is_prime(size_t a)
 }
 status table_insert(Table* table, char* key, size_t* val)
 {
-    if (table->size == table->used ||
-        table_get(table, key, NULL) != ERR_NOT_FOUND) {
+    if (table_get(table, key, NULL) != ERR_NOT_FOUND) {
         free(val);
         free(key);
-        return ERR_FULL;
+        return ERR_DUP;
     }
     if (table->size == table->used) {
         if (table_expand(table) != OK) {
@@ -159,10 +157,68 @@ status table_print(Table* table)
 }
 Table* table_read_bin(FILE* file)
 {
+    size_t* val = NULL;
+    size_t tablelen = 0;
+    char* key = NULL;
+    Table* table = NULL;
+
+    if (fread(&tablelen, sizeof(size_t), 1, file) != 1)
+        goto ERR;
+
+    table = table_new(get_next_prime(tablelen));
+
+    size_t len = 0;
+    for (size_t i = 0; i < tablelen; i++) {
+        val = malloc(sizeof(size_t));
+        if (val == NULL)
+            goto ERR;
+        if (fread(val, sizeof(size_t), 1, file) != 1) {
+            free(val);
+            goto ERR;
+        }
+        if (fread(&len, sizeof(size_t), 1, file) != 1) {
+            free(val);
+            goto ERR;
+        }
+        printf("\n%lu %lu\n", *val, len);
+        key = malloc(sizeof(char) * (len + 1));
+        if (key == NULL) {
+            free(val);
+            goto ERR;
+        }
+        key[len] = '\0';
+        if (fread(key, sizeof(char), len, file) != len) {
+            free(val);
+            free(key);
+            goto ERR;
+        }
+
+        printf("%lu %lu %s\n", *val, len, key);
+        table_insert(table, key, val);
+    }
+    return table;
+
+ERR:
+    table_free(table);
     return NULL;
 }
 status table_write_bin(Table* table, FILE* file)
 {
+    KeySpace* a;
+    if (fwrite(&table->used, sizeof(size_t), 1, file) != 1)
+        return ERR;
+    for (size_t i = 0; i < table->size; i++) {
+        a = table->ks + i;
+        if (a->busy == USED) {
+            if (fwrite(a->info, sizeof(size_t), 1, file) != 1)
+                return ERR;
+            size_t len = strlen(a->key);
+            if (fwrite(&len, sizeof(size_t), 1, file) != 1)
+                return ERR;
+            if (len != fwrite(a->key, sizeof(char), len, file))
+                return ERR;
+        }
+    }
     return OK;
 }
 void table_free(Table* table)
@@ -178,5 +234,24 @@ void table_free(Table* table)
 }
 status table_expand(Table* table)
 {
+    Table* oldtable = malloc(sizeof(Table));
+    *oldtable = *table;
+    table->used = 0;
+    table->size = get_next_prime(oldtable->size);
+    printf("Increasing table size from %lu to %lu!\n", oldtable->size,
+           table->size);
+    table->ks = calloc(table->size, sizeof(KeySpace));
+
+    KeySpace* a;
+    for (size_t i = 0; i < oldtable->size; i++) {
+        a = oldtable->ks + i;
+        if (a->busy == USED) {
+            table_insert(table, a->key, a->info);
+            a->key = NULL;
+            a->info = NULL;
+        }
+    }
+
+    table_free(oldtable);
     return OK;
 }

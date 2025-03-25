@@ -73,10 +73,12 @@ status intr_get(Table* table)
         printf("Value: %lu\n", val);
         break;
     case ERR:
+        free(key);
         printf("Error!\n");
         return ERR;
         break;
     case ERR_NOT_FOUND:
+        free(key);
         printf("Key not found!");
         return ERR_NOT_FOUND;
         break;
@@ -92,7 +94,7 @@ Table* intr_read_bin()
     if (get_key(&filename) != OK)
         return NULL;
 
-    FILE* file = fopen(filename, "r");
+    FILE* file = fopen(filename, "rb");
     free(filename);
     if (file == NULL) {
         switch (errno) {
@@ -117,6 +119,43 @@ Table* intr_read_bin()
         Table* table = table_read_bin(file);
         fclose(file);
         return table;
+    }
+}
+status intr_write_bin(Table* table)
+{
+    char* filename;
+    printf("Enter filename:");
+    if (get_key(&filename) != OK)
+        return ERR;
+
+    FILE* file = fopen(filename, "wb");
+    free(filename);
+    if (file == NULL) {
+        switch (errno) {
+        case EACCES:
+            printf("File access not allowed!\n");
+            break;
+        case EBUSY:
+            printf("File busy!\n");
+            break;
+        case ENOMEM:
+            printf("Insufficient memory!\n");
+            break;
+        case ENOENT:
+            printf("No such file!\n");
+            break;
+        default:
+            printf("Error accessing file!\n");
+            break;
+        }
+        return OK;
+    } else {
+        status a = table_write_bin(table, file);
+        if (a == ERR) {
+            printf("Error writing table!\n");
+        }
+        fclose(file);
+        return OK;
     }
 }
 size_t menu()
