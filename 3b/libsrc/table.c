@@ -1,0 +1,182 @@
+#include "table.h"
+#include "misc.h"
+#include <math.h>
+#include <stdlib.h>
+#include <string.h>
+Table* table_new(size_t size)
+{
+    Table* table = calloc(1, sizeof(Table));
+    if (table == NULL)
+        return table;
+    table->size = size;
+    table->ks = calloc(size, sizeof(KeySpace));
+    if (table->ks == NULL) {
+        free(table);
+        return NULL;
+    }
+    return table;
+}
+size_t hash1(char* bytes, size_t len)
+{
+    size_t hash = -1;
+    for (size_t i = 0; i < len; i++) {
+        hash = bytes[i] + 917689 * hash;
+    }
+    return hash;
+}
+size_t hash2(char* bytes, size_t len, size_t size)
+{
+    size_t hash = -1;
+    for (size_t i = 0; i < len; i++) {
+        hash = bytes[i] + 1053293 * hash;
+    }
+
+    return (hash % (size - 1)) + 1;
+}
+size_t get_next_prime(size_t a)
+{
+    if (a % 2 == 0)
+        a++;
+    while (!is_prime(a)) {
+        a += 2;
+    }
+    return a + 1;
+}
+char is_prime(size_t a)
+{
+    size_t i = 3;
+    if (i % 2 == 0)
+        return 0;
+    while (i < (size_t)sqrt(a) + 2) {
+        if (a % i == 0)
+            return 0;
+        i += 2;
+    }
+    return 1;
+}
+status table_insert(Table* table, char* key, size_t* val)
+{
+    if (table->size == table->used ||
+        table_get(table, key, NULL) != ERR_NOT_FOUND) {
+        free(val);
+        free(key);
+        return ERR_FULL;
+    }
+    if (table->size == table->used) {
+        if (table_expand(table) != OK) {
+            free(val);
+            free(key);
+            return ERR;
+        }
+    }
+    KeySpace* a;
+    size_t h1 = hash1(key, strlen(key));
+    size_t h2 = hash2(key, strlen(key), table->size);
+    for (size_t i = 0; i < table->size; i++) {
+        a = table->ks + (h1 + i * h2) % table->size;
+        if (a->busy != USED) {
+            free(a->info);
+            free(a->key);
+            a->busy = USED;
+            a->info = val;
+            a->key = key;
+            table->used++;
+            return OK;
+        }
+    }
+
+    free(val);
+    free(key);
+    return ERR;
+}
+status table_delete(Table* table, char* key)
+{
+    if (table->used == 0)
+        return ERR_NOT_FOUND;
+    KeySpace* a;
+    size_t h1 = hash1(key, strlen(key));
+    size_t h2 = hash2(key, strlen(key), table->size);
+
+    for (size_t i = 0; i < table->size; i++) {
+        a = table->ks + (h1 + i * h2) % table->size;
+        if (a->busy == USED && strcmp(a->key, key) == 0) {
+            a->busy = DELETED;
+            table->used--;
+            return OK;
+        }
+        if (a->busy == UNUSED) {
+            return ERR_NOT_FOUND;
+        }
+    }
+    return ERR;
+}
+status table_get(Table* table, char* key, size_t* ans)
+{
+    if (table->used == 0)
+        return ERR_NOT_FOUND;
+    KeySpace* a;
+    size_t h1 = hash1(key, strlen(key));
+    size_t h2 = hash2(key, strlen(key), table->size);
+
+    for (size_t i = 0; i < table->size; i++) {
+        a = table->ks + (h1 + i * h2) % table->size;
+        if (a->busy == USED && strcmp(a->key, key) == 0) {
+            if (ans != NULL) {
+                *ans = *a->info;
+            }
+            return OK;
+        } else if (a->busy == UNUSED) {
+            return ERR_NOT_FOUND;
+        }
+    }
+    return ERR_NOT_FOUND;
+}
+status table_print_all(Table* table)
+{
+    printf("BUSY\tKEY\tVAL\n");
+    KeySpace* a;
+    for (size_t i = 0; i < table->size; i++) {
+        a = table->ks + i;
+        if (a->busy == UNUSED) {
+            printf("UNUSED\n");
+        } else {
+            printf("%d\t%s\t%lu\n", a->busy, a->key, *a->info);
+        }
+    }
+    return OK;
+}
+status table_print(Table* table)
+{
+    printf("Table (size: %lu, vals: %lu):\n", table->size, table->used);
+    printf("BUSY\tKEY\tVAL\n");
+    KeySpace* a;
+    for (size_t i = 0; i < table->size; i++) {
+        a = table->ks + i;
+        if (a->busy == USED)
+            printf("\"%s\"\t%lu\n", a->key, *a->info);
+    }
+    return OK;
+}
+Table* table_read_bin(FILE* file)
+{
+    return NULL;
+}
+status table_write_bin(Table* table, FILE* file)
+{
+    return OK;
+}
+void table_free(Table* table)
+{
+    KeySpace* a;
+    for (size_t i = 0; i < table->size; i++) {
+        a = table->ks + i;
+        free(a->info);
+        free(a->key);
+    }
+    free(table->ks);
+    free(table);
+}
+status table_expand(Table* table)
+{
+    return OK;
+}
