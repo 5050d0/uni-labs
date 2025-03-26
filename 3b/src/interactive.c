@@ -26,11 +26,12 @@ status intr_insert(Table* table)
     }
     switch (table_insert(table, key, val)) {
     case ERR:
-        printf("Error!");
+        printf("Error!\n");
         return ERR;
         break;
     case ERR_FULL:
-        printf("Cannot insert, table is full!");
+        printf(
+            "Cannot insert, table is full!\n"); // Так-то это не может произойти, ведь расширение автоматическое
         break;
     case ERR_DUP:
         printf("Cannot insert, key already busy!\n");
@@ -51,7 +52,7 @@ status intr_delete(Table* table)
     status st = table_delete(table, key);
     switch (st) {
     case ERR_NOT_FOUND:
-        printf("Key not found!");
+        printf("Key not found!\n");
         break;
     case ERR:
         return ERR;

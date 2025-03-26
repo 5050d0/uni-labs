@@ -180,7 +180,6 @@ Table* table_read_bin(FILE* file)
             free(val);
             goto ERR;
         }
-        printf("\n%lu %lu\n", *val, len);
         key = malloc(sizeof(char) * (len + 1));
         if (key == NULL) {
             free(val);
@@ -193,7 +192,6 @@ Table* table_read_bin(FILE* file)
             goto ERR;
         }
 
-        printf("%lu %lu %s\n", *val, len, key);
         table_insert(table, key, val);
     }
     return table;
