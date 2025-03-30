@@ -1,6 +1,70 @@
 #include "interactive.h"
 #include "misc.h"
+#include "table.h"
+#include "iter.h"
 
+size_t menu_iter()
+{
+    printf(MENU_ITER);
+    size_t a;
+    if (get_size_t_limited(&a, 0, 7) == OK) {
+        return a;
+    } else {
+        return 0;
+    }
+}
+
+status intr_get_iter(Table* table, Iterator* iter)
+{
+    char* key;
+    status t;
+    printf("Enter key:");
+    if ((t = get_key(&key)) != OK)
+        return t;
+
+    size_t rel;
+    printf("Enter release:");
+    if (get_size_t(&rel) != OK)
+        return ERR;
+
+    *iter = table_insert_iter(table, key, &rel);
+    free(key);
+    return OK;
+}
+status intr_insert_iter(Table* table, Iterator* iter)
+{
+    status t;
+    char* key;
+    size_t* val = malloc(sizeof(size_t));
+    if (val == NULL)
+        return ERR;
+
+    printf("Enter key:");
+    if ((t = get_key(&key)) != OK) {
+        free(key);
+        free(val);
+        return t;
+    }
+    printf("Enter value:");
+    if (get_size_t(val) != OK) {
+        free(key);
+        free(val);
+        return ERR;
+    }
+    *iter = table_insert_iter(table, key, val);
+    if (iter->current == NULL)
+        return ERR;
+    return OK;
+}
+status intr_delete_iter(Table* table, Iterator* iter)
+{
+    if (iter->current == NULL) {
+        printf("Iter is empty!\n");
+        return OK;
+    }
+    *iter = table_delete_iter(table, *iter);
+    return OK;
+}
 status intr_insert(Table* table)
 {
     status t;
