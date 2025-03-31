@@ -12,6 +12,11 @@ int main()
         printf("Exiting...\n");
         return 0;
     }
+    if (!is_prime(size)) {
+        printf("Table size (%lu) is not prime!\n", size);
+        size = get_next_prime(size);
+        printf("Increasing it to the next prime (%lu)!\n", size);
+    }
     Table* table = table_new(size);
     size_t a = 2;
     a = get_next_prime(a);

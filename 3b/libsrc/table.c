@@ -44,7 +44,7 @@ size_t get_next_prime(size_t a)
 char is_prime(size_t a)
 {
     size_t i = 3;
-    if (i % 2 == 0)
+    if (a % 2 == 0)
         return 0;
     while (i < (size_t)sqrt(a) + 2) {
         if (a % i == 0)
