@@ -39,5 +39,6 @@ status intr_delete_iter(Table*, Iterator*);
     "\t5. Get iterator by key and release\n"                                           \
     "\t6. Set iterator to be the first element\n"                                      \
     "\t7. Delete the current element\n"                                                \
+    "\t8. Print all the elements after iterator\n"                                     \
     "\t0. Exit\n"                                                                      \
     "Choose action:"

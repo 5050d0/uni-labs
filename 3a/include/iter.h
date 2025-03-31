@@ -14,3 +14,4 @@ Iterator table_delete_iter(Table* table, Iterator iter);
 Iterator table_get_iter(Table*, char*, size_t);
 void table_print_iter(Table*);
 void iter_print(Iterator);
+void iter_print_following(Iterator iter);

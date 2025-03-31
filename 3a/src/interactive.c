@@ -7,7 +7,7 @@ size_t menu_iter()
 {
     printf(MENU_ITER);
     size_t a;
-    if (get_size_t_limited(&a, 0, 7) == OK) {
+    if (get_size_t_limited(&a, 0, 8) == OK) {
         return a;
     } else {
         return 0;
@@ -27,7 +27,7 @@ status intr_get_iter(Table* table, Iterator* iter)
     if (get_size_t(&rel) != OK)
         return ERR;
 
-    *iter = table_insert_iter(table, key, &rel);
+    *iter = table_get_iter(table, key, rel);
     free(key);
     return OK;
 }

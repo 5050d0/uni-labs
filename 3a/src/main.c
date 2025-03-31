@@ -151,6 +151,13 @@ int main()
             if (intr_delete_iter(table, &iter) == ERR)
                 run = 0;
             break;
+        case 8:
+            if (iter.current != NULL)
+                iter_print_following(iter);
+            else {
+                printf("Iterator is empty!\n");
+            }
+            break;
         }
 #endif
     }

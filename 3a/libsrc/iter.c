@@ -85,14 +85,7 @@ Iterator table_get_iter(Table* table, char* key, size_t rel)
 }
 void table_print_iter(Table* table)
 {
-    Iterator iter = iter_get(table);
-    char run = 1;
-    printf("REL\tKEY\tVAL\n");
-    while (run) {
-        printf("%lu\t%s\t%lu\n", iter.current->release, iter.current->key,
-               *iter.current->info);
-        run = iter_next(&iter);
-    }
+    iter_print_following(iter_get(table));
 }
 void iter_print(Iterator iter)
 {
@@ -101,5 +94,15 @@ void iter_print(Iterator iter)
     } else {
         printf("Iterator:\n\tRelease:%lu\n\tKey:\"%s\"\n\tValue:%lu\n",
                iter.current->release, iter.current->key, *iter.current->info);
+    }
+}
+void iter_print_following(Iterator iter)
+{
+    char run = 1;
+    printf("REL\tKEY\tVAL\n");
+    while (run) {
+        printf("%lu\t%s\t%lu\n", iter.current->release, iter.current->key,
+               *iter.current->info);
+        run = iter_next(&iter);
     }
 }
