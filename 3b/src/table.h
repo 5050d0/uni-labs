@@ -30,4 +30,4 @@ status table_print_all(Table*);
 size_t get_next_prime(size_t a);
 char is_prime(size_t a);
 size_t hash1(char*, size_t);
-size_t hash2(char*, size_t, size_t);
+size_t hash2(char*, size_t);

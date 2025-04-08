@@ -24,14 +24,14 @@ size_t hash1(char* bytes, size_t len)
     }
     return hash;
 }
-size_t hash2(char* bytes, size_t len, size_t size)
+size_t hash2(char* bytes, size_t len)
 {
     size_t hash = -1;
     for (size_t i = 0; i < len; i++) {
         hash = bytes[i] + 1053293 * hash;
     }
 
-    return (hash % (size - 1)) + 1;
+    return hash;
 }
 size_t get_next_prime(size_t a)
 {
@@ -69,7 +69,7 @@ status table_insert(Table* table, char* key, size_t* val)
     }
     KeySpace* a;
     size_t h1 = hash1(key, strlen(key));
-    size_t h2 = hash2(key, strlen(key), table->size);
+    size_t h2 = hash2(key, strlen(key)) % (table->size - 1) + 1;
     for (size_t i = 0; i < table->size; i++) {
         a = table->ks + (h1 + i * h2) % table->size;
         if (a->busy != USED) {
@@ -93,7 +93,7 @@ status table_delete(Table* table, char* key)
         return ERR_NOT_FOUND;
     KeySpace* a;
     size_t h1 = hash1(key, strlen(key));
-    size_t h2 = hash2(key, strlen(key), table->size);
+    size_t h2 = hash2(key, strlen(key)) % (table->size - 1) + 1;
 
     for (size_t i = 0; i < table->size; i++) {
         a = table->ks + (h1 + i * h2) % table->size;
@@ -114,7 +114,7 @@ status table_get(Table* table, char* key, size_t* ans)
         return ERR_NOT_FOUND;
     KeySpace* a;
     size_t h1 = hash1(key, strlen(key));
-    size_t h2 = hash2(key, strlen(key), table->size);
+    size_t h2 = hash2(key, strlen(key)) % (table->size - 1) + 1;
 
     for (size_t i = 0; i < table->size; i++) {
         a = table->ks + (h1 + i * h2) % table->size;
