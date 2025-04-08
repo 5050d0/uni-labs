@@ -29,75 +29,28 @@ int main()
             }
             break;
         case 2:
-            if (intr_insert(table) == ERR) {
-                printf("Error inserting!\n");
+            if (intr_insert(table) == ERR)
                 run = 0;
-            }
             break;
         case 3:
-            switch (intr_delete(table)) {
-            case ERR:
-                printf("Error deleting!\n");
+            if (intr_delete(table) == ERR)
                 run = 0;
-                break;
-            case ERR_NOT_FOUND:
-                printf("Key not found!\n");
-                break;
-            case OK:
-                break;
-            }
             break;
         case 4:
-            switch (intr_delete_rel(table)) {
-            case ERR:
-                printf("Error deleting!\n");
+            if (intr_delete_rel(table) == ERR)
                 run = 0;
-                break;
-            case ERR_NOT_FOUND:
-                printf("Key and release pair not found!\n");
-                break;
-            case OK:
-                break;
-            }
             break;
         case 5:
-            switch (intr_compress(table)) {
-            case ERR:
-                printf("Error compressing!\n");
+            if (intr_compress(table) == ERR)
                 run = 0;
-                break;
-            case ERR_NOT_FOUND:
-                printf("Key not found!\n");
-                break;
-            case OK:
-                break;
-            }
             break;
         case 6:
-            switch (intr_get(table)) {
-            case ERR:
-                printf("Error getting values!\n");
+            if (intr_get_rel(table) == ERR)
                 run = 0;
-                break;
-            case ERR_NOT_FOUND:
-                printf("Key not found!\n");
-                break;
-            case OK:
-                break;
-            }
             break;
         case 7:
-            switch (intr_get_rel(table)) {
-            case ERR:
-                printf("Error getting value!\n");
+            if (intr_get_rel(table) == ERR)
                 run = 0;
-                break;
-            case ERR_NOT_FOUND:
-                printf("Key and release pair not found!\n");
-                break;
-            case OK:
-                break;
-            }
             break;
         case 8:
             Table* newtable = intr_read_tsv();
@@ -161,6 +114,7 @@ int main()
         }
 #endif
     }
+    printf("Exiting...\n");
     table_free(table);
     return 0;
 }

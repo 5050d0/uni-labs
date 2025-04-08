@@ -85,7 +85,11 @@ status intr_insert(Table* table)
         free(val);
         return ERR;
     }
-    return table_insert(table, key, val);
+    if (table_insert(table, key, val) != OK) {
+        printf("Error insering!\n");
+        return ERR;
+    }
+    return OK;
 }
 status intr_delete(Table* table)
 {
@@ -97,7 +101,13 @@ status intr_delete(Table* table)
 
     status st = table_delete(table, key);
     free(key);
-    return st;
+    if (st == ERR_NOT_FOUND)
+        printf("Key not found!\n");
+    else if (st != OK) {
+        printf("Error deleting!");
+        return ERR;
+    }
+    return OK;
 }
 status intr_delete_rel(Table* table)
 {
@@ -112,7 +122,13 @@ status intr_delete_rel(Table* table)
         return ERR;
     status st = table_delete_rel(table, key, rel);
     free(key);
-    return st;
+    if (st == ERR_NOT_FOUND) {
+        printf("Key and release pair not found!\n");
+    } else if (st != OK) {
+        printf("Error deleting!\n");
+        return ERR;
+    }
+    return OK;
 }
 status intr_compress(Table* table)
 {
@@ -123,7 +139,13 @@ status intr_compress(Table* table)
         return t;
     status st = table_compress(table, key);
     free(key);
-    return st;
+    if (st == ERR_NOT_FOUND) {
+        printf("Key not found!\n");
+    } else if (st != OK) {
+        printf("Error compressing!\n");
+        return ERR;
+    }
+    return OK;
 }
 status intr_get(Table* table)
 {
@@ -136,10 +158,13 @@ status intr_get(Table* table)
     Table* newtable = table_get(table, key);
 
     if (newtable != NULL && newtable->ks == NULL) {
-        return ERR_NOT_FOUND;
+        printf("Key not found!");
+        return OK;
     }
-    if (table_print(newtable) != OK)
+    if (table_print(newtable) != OK) {
+        printf("Error getting value!\n");
         return ERR;
+    }
     free(key);
     table_free(newtable);
     return OK;
@@ -159,10 +184,13 @@ status intr_get_rel(Table* table)
 
     Table* newtable = table_get_rel(table, key, rel);
     if (newtable != NULL && newtable->ks == NULL) {
+        printf("Key/release pair not found!");
         return ERR_NOT_FOUND;
     }
-    if (table_print(newtable) != OK)
+    if (table_print(newtable) != OK) {
+        printf("Error getting value!\n");
         return ERR;
+    }
     table_free(newtable);
     free(key);
     return OK;
