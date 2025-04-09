@@ -102,7 +102,6 @@ status table_compress(Table* table, char* key)
             ptrptr = &node->next;
         }
     }
-    // переделпть
     return OK;
 }
 void node_free(KeySpace* node)
@@ -212,14 +211,6 @@ Table* table_read_tsv(FILE* file)
         char* field = strtok(line, "\t\n"); // release
         if (field == NULL)
             return NULL;
-        // size_t release = strtoul(field, &endptr, 10);
-        // if (endptr == field || (*endptr != '\0') || (!isdigit(field[0]))) {
-        //     return NULL;
-        // }
-
-        // field = strtok(NULL, "\t\n"); // key
-        // if (field == NULL)
-        //     return NULL;
         char* key = strdup(field);
         if (key == NULL) {
             table_free(table);
