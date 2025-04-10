@@ -14,6 +14,7 @@ Table* table_new(size_t size)
         free(table);
         return NULL;
     }
+    table->is_size_prime = is_prime(size);
     return table;
 }
 size_t hash1(char* bytes, size_t len)
@@ -53,6 +54,27 @@ char is_prime(size_t a)
     }
     return 1;
 }
+int gcd(size_t a, size_t b)
+{
+    size_t t;
+    while (b > 0) {
+        a %= b;
+        t = a;
+        a = b;
+        b = t;
+    }
+    return a;
+}
+void get_hashes(char* key, Table* table, size_t* h1, size_t* h2)
+{
+    *h1 = hash1(key, strlen(key));
+    *h2 = hash2(key, strlen(key)) % (table->size - 1) + 1;
+    if (!table->is_size_prime) {
+        while (gcd(table->size, *h2) != 1) {
+            *h2 = (*h2) % table->size + 1;
+        }
+    }
+}
 status table_insert(Table* table, char* key, size_t* val)
 {
     if (table_get(table, key, NULL) != ERR_NOT_FOUND) {
@@ -68,8 +90,8 @@ status table_insert(Table* table, char* key, size_t* val)
         }
     }
     KeySpace* a;
-    size_t h1 = hash1(key, strlen(key));
-    size_t h2 = hash2(key, strlen(key)) % (table->size - 1) + 1;
+    size_t h1, h2;
+    get_hashes(key, table, &h1, &h2);
     for (size_t i = 0; i < table->size; i++) {
         a = table->ks + (h1 + i * h2) % table->size;
         if (a->busy != USED) {
@@ -92,8 +114,8 @@ status table_delete(Table* table, char* key)
     if (table->used == 0)
         return ERR_NOT_FOUND;
     KeySpace* a;
-    size_t h1 = hash1(key, strlen(key));
-    size_t h2 = hash2(key, strlen(key)) % (table->size - 1) + 1;
+    size_t h1, h2;
+    get_hashes(key, table, &h1, &h2);
 
     for (size_t i = 0; i < table->size; i++) {
         a = table->ks + (h1 + i * h2) % table->size;
@@ -113,9 +135,8 @@ status table_get(Table* table, char* key, size_t* ans)
     if (table->used == 0)
         return ERR_NOT_FOUND;
     KeySpace* a;
-    size_t h1 = hash1(key, strlen(key));
-    size_t h2 = hash2(key, strlen(key)) % (table->size - 1) + 1;
-
+    size_t h1, h2;
+    get_hashes(key, table, &h1, &h2);
     for (size_t i = 0; i < table->size; i++) {
         a = table->ks + (h1 + i * h2) % table->size;
         if (a->busy == USED && strcmp(a->key, key) == 0) {
@@ -239,7 +260,7 @@ status table_expand(Table* table)
     printf("Increasing table size from %lu to %lu!\n", oldtable->size,
            table->size);
     table->ks = calloc(table->size, sizeof(KeySpace));
-
+    table->is_size_prime = 1;
     KeySpace* a;
     for (size_t i = 0; i < oldtable->size; i++) {
         a = oldtable->ks + i;

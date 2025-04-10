@@ -12,6 +12,7 @@ typedef struct KeySpace {
 typedef struct Table {
     KeySpace* ks;
     size_t size;
+    char is_size_prime;
     size_t used;
 } Table;
 
