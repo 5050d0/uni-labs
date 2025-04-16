@@ -1,4 +1,5 @@
 #include "tree.h"
+#include "stack.h"
 #include <stdio.h>
 #include <ctype.h>
 #include <string.h>
@@ -9,15 +10,26 @@ Tree* tree_new()
 }
 void tree_free(Tree* tree)
 {
-    node_free(tree->root);
+    Node* node = tree->root;
+    Stack* stack = stack_new();
+    if (node == NULL || stack == NULL)
+        return;
+
+    while (node != NULL || stack_peek(stack) != NULL) {
+        while (node != NULL) {
+            stack_push(stack, node);
+            node = node->left;
+        }
+        node = stack_pop(stack);
+
+        Node* t = node->right;
+        data_free(node->data);
+        free(node);
+
+        node = t;
+    }
     free(tree);
-}
-void node_free(Node* node)
-{
-    node_free(node->left);
-    node_free(node->right);
-    data_free(node->data);
-    free(node);
+    stack_free(stack, 0);
 }
 Tree* tree_load(FILE* file)
 {
@@ -30,7 +42,7 @@ Tree* tree_load(FILE* file)
     char* endptr = NULL;
 
     size_t counter = 0;
-    size_t key;
+    size_t key = -1;
     while ((getline(&line, &len, file)) != -1) {
         size_t read = strtoul(line, &endptr, 10);
         if (endptr == line || (*endptr != '\0') || (!isdigit(line[0]))) {
@@ -57,7 +69,7 @@ Tree* tree_load(FILE* file)
     }
     return tree;
 }
-treestatus tree_insert(Tree* tree, size_t key, size_t val)
+status tree_insert(Tree* tree, size_t key, size_t val)
 {
     if (tree == NULL)
         return ERR;
@@ -67,7 +79,7 @@ treestatus tree_insert(Tree* tree, size_t key, size_t val)
         parent = *ptrptr;
         if ((*ptrptr)->key == key) {
             Data* data;
-            for (data = (*ptrptr)->data; data != NULL; data = data->next)
+            for (data = (*ptrptr)->data; data->next != NULL; data = data->next)
                 ;
             data->next = calloc(1, sizeof(Data));
             if (data->next == NULL)
@@ -75,19 +87,23 @@ treestatus tree_insert(Tree* tree, size_t key, size_t val)
             data->next->val = val;
             return OK;
         } else if (key > (*ptrptr)->key) {
-            *ptrptr = (*ptrptr)->right;
+            ptrptr = &(*ptrptr)->right;
         } else {
-            *ptrptr = (*ptrptr)->left;
+            ptrptr = &(*ptrptr)->left;
         }
     }
     Data* data = calloc(1, sizeof(Data));
     if (data == NULL)
         return ERR_MEM;
+
     *ptrptr = calloc(1, sizeof(Node));
     if (*ptrptr == NULL) {
         free(data);
         return ERR_MEM;
     }
+
+    data->val = val;
+    (*ptrptr)->key = key;
     (*ptrptr)->data = data;
     (*ptrptr)->parent = parent;
     return OK;
@@ -101,7 +117,7 @@ void data_free(Data* data)
     }
     free(data);
 }
-treestatus data_delete_rel(Data** ptrptr, size_t rel)
+status data_delete_rel(Data** ptrptr, size_t rel)
 {
     Data* t;
     size_t i = 0;
@@ -131,7 +147,7 @@ Node* next(Node* node)
     }
     return currnode;
 }
-treestatus tree_delete(Tree* tree, size_t key, size_t rel, char all)
+status tree_delete(Tree* tree, size_t key, size_t rel, char all)
 {
     Node* node = tree_find(tree, key);
     if (node == NULL)
@@ -160,8 +176,6 @@ treestatus tree_delete(Tree* tree, size_t key, size_t rel, char all)
         } else {
             Node* successor = next(node);
 
-            free(node);
-            data_free(node->data);
             node->key = successor->key;
 
             Node** ptrptr = successor->parent->left == successor ?
@@ -171,6 +185,8 @@ treestatus tree_delete(Tree* tree, size_t key, size_t rel, char all)
             if (successor->right != NULL)
                 successor->right->parent = successor->parent;
 
+            data_free(node->data);
+            free(node);
             return OK;
         }
     } else {
@@ -198,7 +214,7 @@ Node* tree_find_close(Tree* tree, size_t key)
 {
     if (tree == NULL)
         return NULL;
-    Node* ans = calloc(2, sizeof(Data));
+    Node* ans = calloc(2, sizeof(Node));
     if (ans == NULL)
         return NULL;
     Node* node = tree->root;
@@ -233,8 +249,37 @@ Node* tree_find_close(Tree* tree, size_t key)
 
     return ans;
 }
-treestatus tree_print(Tree*)
+void data_print(Data* data)
 {
+    while (data != NULL) {
+        printf("%lu", data->val);
+        if (data->next != NULL)
+            printf(", ");
+        data = data->next;
+    }
 }
-treestatus tree_print_cool(Tree*);
-treestatus tree_draw(Tree*);
+status tree_print(Tree* tree)
+{
+    Node* node = tree->root;
+    Stack* stack = stack_new();
+    if (node == NULL || stack == NULL)
+        return ERR;
+
+    while (node != NULL || stack_peek(stack) != NULL) {
+        while (node != NULL) {
+            stack_push(stack, node);
+            node = node->left;
+        }
+        node = stack_pop(stack);
+        printf("%lu-(", node->key);
+        data_print(node->data);
+        printf(") ");
+
+        node = node->right;
+    }
+
+    stack_free(stack, 0);
+    return ERR;
+}
+status tree_print_cool(Tree*);
+status tree_draw(Tree*);

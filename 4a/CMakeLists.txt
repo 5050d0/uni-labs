@@ -15,5 +15,7 @@ add_executable(rundop.a ${SOURCES2})
 add_compile_options(-Wall -Wextra -Wpedantic -Werror)
 
 add_library(table SHARED lib/tree.c)
+add_library(stack SHARED lib/stack_list.c)
+target_link_libraries(table stack)
 target_link_libraries(runprog.a table)
 target_link_libraries(rundop.a table)
