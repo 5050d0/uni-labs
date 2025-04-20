@@ -5,5 +5,6 @@ typedef enum status {
     ERR = 1,
     ERR_MEM,
     ERR_NOT_FOUND,
-    ERR_REL_NOT_FOUND
+    ERR_REL_NOT_FOUND,
+    ERR_INPUT
 } status;

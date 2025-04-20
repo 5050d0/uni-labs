@@ -1,7 +1,6 @@
 #include "inter.h"
-#include "misc.h"
+#include "input.h"
 #include "tree.h"
-#include <ctype.h>
 
 size_t menu()
 {
@@ -32,6 +31,15 @@ status inter_tree_insert(Tree* tree)
     }
     return OK;
 }
+status inter_tree_print_traversal(Tree* tree)
+{
+    size_t n;
+    printf("Enter the required number of decimal places:");
+    if (get_size_t_limited(&n, 1, -1) != OK)
+        return ERR;
+    tree_print_traverse(tree, n);
+    return OK;
+}
 status inter_tree_delete(Tree* tree)
 {
     size_t key, val;
@@ -39,23 +47,16 @@ status inter_tree_delete(Tree* tree)
     printf("Enter key:");
     if (get_size_t(&key) != OK)
         return ERR;
-    while (true) {
-        printf("Do you want to delete all the releases? Y/N:");
-        char* str;
-        if (get_key(&str) != OK)
+
+    printf("Do you want to print all the releases? Y/N:");
+    char* str;
+    all = get_yn();
+    if (all == 2)
+        return ERR;
+    else if (all == 0) {
+        printf("Enter release:");
+        if (get_size_t(&val) != OK)
             return ERR;
-        if (strlen(str) != 1)
-            continue;
-        if (tolower(*str) == 'y') {
-            all = 1;
-            val = 0;
-            break;
-        } else if (tolower(*str) == 'n') {
-            printf("Enter release:");
-            if (get_size_t(&val) != OK)
-                return ERR;
-            break;
-        }
     }
     status t = tree_delete(tree, key, val, all);
     if (t == ERR_MEM) {
@@ -82,43 +83,25 @@ status inter_tree_find(Tree* tree)
         printf("Found val:%lu", data->val);
         return OK;
     } else {
-        while (true) {
-            printf("Do you want to print all the releases? Y/N:");
-            char* str;
-            if (get_key(&str) != OK)
-                return ERR;
-            if (strlen(str) != 1)
-                continue;
-            if (tolower(*str) == 'y') {
-                all = 1;
-                break;
-            } else if (tolower(*str) == 'n') {
-                printf("Enter release:");
-                if (get_size_t(&rel) != OK)
-                    return ERR;
-                break;
-            }
-        }
-        if (all) {
+        printf("Do you want to print all the releases? Y/N:");
+        char* str;
+        all = get_yn();
+        switch (all) {
+        case 2:
+            return ERR;
+        case 1:
             printf("Values:\n");
-            for (data = data; data != NULL; data = data->next) {
-                printf("%lu ", data->val);
-            }
+            data_print(data);
             printf("\n");
             return OK;
-        } else {
+        case 0:
             printf("Enter release:");
             size_t i = 0;
             if (get_size_t(&rel) != OK)
                 return ERR;
-            for (i = 0; i < rel; i++) {
-                if (data->next == NULL && i != rel - 1) {
-                    printf("Release not found!\n");
-                    return OK;
-                }
-                data = data->next;
-            }
-            printf("Found val:%lu", data->val);
+            data_print_rel(data, rel);
+            printf("\n");
+            return OK;
         }
     }
     return ERR;
@@ -145,15 +128,16 @@ status inter_tree_find_closest(Tree* tree)
             printf("Found keys:%lu, %lu\n", t[0].key, t[1].key);
         }
         printf("Values:\n");
-        Data* data;
-        for (data = t[0].data; data != NULL; data = data->next) {
-            printf("%lu ", data->val);
-        }
-        for (data = t[1].data; data != NULL; data = data->next) {
-            printf("%lu ", data->val);
-        }
+        data_print(t[0].data);
+        data_print(t[1].data);
         printf("\n");
+        free(t);
         return OK;
     }
 }
-Tree* inter_tree_load(Tree* tree);
+Tree* inter_tree_load()
+{
+    Tree* tree = tree_new();
+
+    return tree;
+}

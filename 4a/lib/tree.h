@@ -23,9 +23,13 @@ status tree_insert(Tree* tree, size_t key, size_t val);
 status tree_delete(Tree* tree, size_t key, size_t rel, char all);
 Node* tree_find(Tree* tree, size_t key);
 Node* tree_find_close(Tree* tree, size_t key); // Node[2]
-status tree_print(Tree*);
+status tree_print_traverse(Tree*, size_t);
 status tree_print_cool(Tree*);
 status tree_draw(Tree*);
 
 void tree_free(Tree*);
 void data_free(Data*);
+void data_print(Data*);
+void data_print_rel(Data*, size_t rel);
+void node_print(Node*);
+void node_print_cool(Node*, char*, char, char);

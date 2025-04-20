@@ -1,5 +1,4 @@
 #include "tree.h"
-#include "stack.h"
 #include <stdio.h>
 #include <ctype.h>
 #include <string.h>
@@ -10,26 +9,41 @@ Tree* tree_new()
 }
 void tree_free(Tree* tree)
 {
-    Node* node = tree->root;
-    Stack* stack = stack_new();
-    if (node == NULL || stack == NULL)
+    if (tree == NULL)
         return;
+    Node* prev = NULL;
+    Node* curr = tree->root;
 
-    while (node != NULL || stack_peek(stack) != NULL) {
-        while (node != NULL) {
-            stack_push(stack, node);
-            node = node->left;
+    while (curr) { //ЛПК
+        Node* next;
+        if (prev == curr->parent) {
+            if (curr->left != NULL) {
+                next = curr->left;
+            } else if (curr->right != NULL) {
+                next = curr->right;
+            } else {
+                next = curr->parent;
+                data_free(curr->data);
+                free(curr);
+            }
+        } else if (prev == curr->left) {
+            if (curr->right != NULL) {
+                next = curr->right;
+            } else {
+                next = curr->parent;
+                data_free(curr->data);
+                free(curr);
+            }
+        } else {
+            next = curr->parent;
+            data_free(curr->data);
+            free(curr);
         }
-        node = stack_pop(stack);
 
-        Node* t = node->right;
-        data_free(node->data);
-        free(node);
-
-        node = t;
+        prev = curr;
+        curr = next;
     }
     free(tree);
-    stack_free(stack, 0);
 }
 Tree* tree_load(FILE* file)
 {
@@ -203,9 +217,9 @@ Node* tree_find(Tree* tree, size_t key)
         if ((*ptrptr)->key == key) {
             return (*ptrptr);
         } else if (key > (*ptrptr)->key) {
-            *ptrptr = (*ptrptr)->right;
+            ptrptr = &(*ptrptr)->right;
         } else {
-            *ptrptr = (*ptrptr)->left;
+            ptrptr = &(*ptrptr)->left;
         }
     }
     return NULL;
@@ -217,33 +231,35 @@ Node* tree_find_close(Tree* tree, size_t key)
     Node* ans = calloc(2, sizeof(Node));
     if (ans == NULL)
         return NULL;
+
     Node* node = tree->root;
     Node* closest_l = NULL;
     Node* closest_g = NULL;
 
     while (node) {
         if (node->key > key) {
-            if (closest_g == NULL || closest_g->key > node->key) {
+            if (closest_g == NULL || closest_g->key < node->key) {
                 closest_g = node;
             }
             node = node->left;
         } else if (node->key < key) {
-            if (closest_l == NULL || closest_g->key < node->key) {
+            if (closest_l == NULL || closest_l->key < node->key) {
                 closest_l = node;
             }
             node = node->right;
+        } else {
+            break;
         }
     }
-
-    if ((closest_g == NULL || closest_l == NULL) ||
-        (closest_g->key - key) == (key - closest_l->key)) {
-        ans[0] = *closest_l;
-        ans[1] = *closest_g;
+    if (closest_g == NULL && closest_l == NULL) {
     } else if (closest_g == NULL ||
                (closest_g->key - key) > (key - closest_l->key)) {
         ans[0] = *closest_l;
     } else if (closest_l == NULL ||
                (closest_g->key - key) < (key - closest_l->key)) {
+        ans[1] = *closest_g;
+    } else if ((closest_g->key - key) == (key - closest_l->key)) {
+        ans[0] = *closest_l;
         ans[1] = *closest_g;
     }
 
@@ -258,28 +274,174 @@ void data_print(Data* data)
         data = data->next;
     }
 }
-status tree_print(Tree* tree)
+void data_print_rel(Data* data, size_t rel)
 {
-    Node* node = tree->root;
-    Stack* stack = stack_new();
-    if (node == NULL || stack == NULL)
-        return ERR;
-
-    while (node != NULL || stack_peek(stack) != NULL) {
-        while (node != NULL) {
-            stack_push(stack, node);
-            node = node->left;
+    size_t i = 0;
+    while (data != NULL) {
+        if (rel == i) {
+            printf("%lu", data->val);
+            return;
         }
-        node = stack_pop(stack);
-        printf("%lu-(", node->key);
-        data_print(node->data);
-        printf(") ");
-
-        node = node->right;
+        data = data->next;
+        i++;
+    }
+    printf("Release not found!\n");
+}
+char has_n_decimals(size_t n, size_t x)
+{
+    if (x == 0)
+        return 1;
+    size_t dig = 0;
+    while (x != 0) {
+        dig++;
+        x = x / 10;
     }
 
-    stack_free(stack, 0);
-    return ERR;
+    return dig == n;
 }
-status tree_print_cool(Tree*);
-status tree_draw(Tree*);
+status tree_print_traverse(Tree* tree, size_t n)
+{
+    char print = 0;
+    if (tree == NULL)
+        return ERR;
+    Node* prev = NULL;
+    Node* curr = tree->root;
+    while (curr) { // КЛП
+        Node* next;
+
+        if (prev == curr->parent) {
+            if (has_n_decimals(n, curr->key)) {
+                data_print(curr->data);
+                printf("\n");
+                print = 1;
+            }
+
+            if (curr->left != NULL) {
+                next = curr->left;
+            } else if (curr->right != NULL) {
+                next = curr->right;
+            } else {
+                next = curr->parent;
+            }
+        } else if (prev == curr->left) {
+            next = curr->right ? curr->right : curr->parent;
+        } else {
+            next = curr->parent;
+        }
+
+        prev = curr;
+        curr = next;
+    }
+    if (!print) {
+        printf("No values found!");
+    }
+    return OK;
+}
+void node_print(Node* node)
+{
+    printf("%lu-(", node->key);
+    data_print(node->data);
+    printf(") ");
+}
+status tree_print_cool(Tree* tree)
+{
+    if (tree == NULL)
+        return ERR;
+    if (tree->root == NULL) {
+        printf("Tree is empty!\n");
+        return OK;
+    }
+    node_print_cool(tree->root, "", 1, 0);
+    return OK;
+}
+
+#define UGOL "└── "
+#define T_OBR "├── "
+#define LINE "│   "
+#define SPACE "    "
+void node_print_cool(Node* node, char* prefix, char root, char last)
+{
+    if (!node) {
+        if (!root)
+            printf("%s%s\n", prefix, last ? UGOL : T_OBR);
+        return;
+    }
+
+    if (root) {
+        printf("%lu\n", node->key);
+    } else {
+        printf("%s%s%lu\n", prefix, last ? UGOL : T_OBR, node->key);
+    }
+
+    if (node->left == NULL && node->right == NULL)
+        return;
+
+    char* spacer = (root || last) ? SPACE : LINE;
+    size_t len = strlen(prefix) + strlen(spacer) + 1;
+    char* new_prefix = malloc(len);
+    if (new_prefix == NULL) {
+        printf("Memory error!\n");
+        return;
+    }
+
+    strcpy(new_prefix, prefix);
+    strcat(new_prefix, spacer);
+
+    if (node->left != NULL && node->right != NULL) {
+        node_print_cool(node->left, new_prefix, 0, 0);
+        node_print_cool(node->right, new_prefix, 0, 1);
+    } else if (node->left != NULL) {
+        node_print_cool(node->left, new_prefix, 0, 1);
+    } else if (node->right != NULL) {
+        node_print_cool(node->right, new_prefix, 0, 1);
+    }
+    free(new_prefix);
+}
+
+status tree_draw(Tree* tree)
+{
+    if (tree == NULL)
+        return ERR;
+
+    FILE* file = fopen("tree.dot", "w");
+    if (file == NULL)
+        printf("Error writing to tree.dot, can't draw a tree!\n");
+
+    fprintf(file, "digraph Tree {\n");
+    fprintf(file, "node [shape=circle];\n");
+
+    Node* prev = NULL;
+    Node* curr = tree->root;
+    while (curr) { // КЛП
+        Node* next;
+
+        if (prev == curr->parent) {
+            if (curr->left != NULL)
+                fprintf(file, "%lu->%lu\n", curr->key, curr->left->key);
+            if (curr->right != NULL)
+                fprintf(file, "%lu->%lu\n", curr->key, curr->right->key);
+            if (curr->left != NULL) {
+                next = curr->left;
+            } else if (curr->right != NULL) {
+                next = curr->right;
+            } else {
+                next = curr->parent;
+            }
+        } else if (prev == curr->left) {
+            next = curr->right ? curr->right : curr->parent;
+        } else {
+            next = curr->parent;
+        }
+
+        prev = curr;
+        curr = next;
+    }
+
+    fprintf(file, "}\n");
+    fclose(file);
+
+    system("dot -Tpng tree.dot -o tree.png");
+    system("viu tree.png");
+
+    return OK;
+}

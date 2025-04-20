@@ -1,9 +1,24 @@
-#include <errno.h>
-#include <limits.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-
+#include "input.h"
+char get_yn()
+{
+    char ans;
+    char* str = NULL;
+    char run = 1;
+    while (run) {
+        if (get_key(&str) != OK) {
+            ans = 2;
+            run = 0;
+        } else if (strlen(str) != 1 ||
+                   (tolower(*str) != 'y' && tolower(*str) != 'n')) {
+            printf("You need to enter Y/N!\n");
+        } else {
+            ans = tolower(*str) == 'y' ? 1 : 0;
+            run = 0;
+        }
+    }
+    free(str);
+    return ans;
+}
 status get_key(char** ptr)
 {
     char* line = NULL;

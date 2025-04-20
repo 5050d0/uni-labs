@@ -1,5 +1,6 @@
 #include "tree.h"
 #include "inter.h"
+#include "input.h"
 int main()
 {
     size_t a;
@@ -28,7 +29,7 @@ int main()
                 run = 0;
             break;
         case 5:
-            if (tree_print(tree) != OK)
+            if (inter_tree_print_traversal(tree) != OK)
                 run = 0;
             break;
         case 6:
