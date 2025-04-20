@@ -200,7 +200,9 @@ status tree_delete(Tree* tree, size_t key, size_t rel, char all)
                 successor->right->parent = successor->parent;
 
             data_free(node->data);
-            free(node);
+            node->data = successor->data;
+            free(successor);
+
             return OK;
         }
     } else {
@@ -224,13 +226,10 @@ Node* tree_find(Tree* tree, size_t key)
     }
     return NULL;
 }
-Node* tree_find_close(Tree* tree, size_t key)
+status tree_find_close(Tree* tree, size_t key, Node* ans)
 {
     if (tree == NULL)
-        return NULL;
-    Node* ans = calloc(2, sizeof(Node));
-    if (ans == NULL)
-        return NULL;
+        return ERR;
 
     Node* node = tree->root;
     Node* closest_l = NULL;
@@ -251,19 +250,22 @@ Node* tree_find_close(Tree* tree, size_t key)
             break;
         }
     }
-    if (closest_g == NULL && closest_l == NULL) {
-    } else if (closest_g == NULL ||
-               (closest_g->key - key) > (key - closest_l->key)) {
+    if (closest_l == NULL || closest_g == NULL) {
+        if (closest_l != NULL)
+            ans[0] = *closest_l;
+        if (closest_g != NULL)
+            ans[0] = *closest_g;
+        return OK;
+    } else if (((closest_g->key - key) > (key - closest_l->key))) {
         ans[0] = *closest_l;
-    } else if (closest_l == NULL ||
-               (closest_g->key - key) < (key - closest_l->key)) {
+    } else if ((closest_g->key - key) < (key - closest_l->key)) {
         ans[1] = *closest_g;
     } else if ((closest_g->key - key) == (key - closest_l->key)) {
         ans[0] = *closest_l;
         ans[1] = *closest_g;
     }
 
-    return ans;
+    return OK;
 }
 void data_print(Data* data)
 {

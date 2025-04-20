@@ -112,11 +112,15 @@ status inter_tree_find_closest(Tree* tree)
     printf("Enter key:");
     if (get_size_t(&key) != OK)
         return ERR;
-    Node* t = tree_find_close(tree, key);
-    if (t == NULL) {
-        printf("Error!\n");
+
+    Node t[2];
+    t[0].data = NULL;
+    t[1].data = NULL;
+
+    if (tree_find_close(tree, key, t) != OK)
         return ERR;
-    } else if (t[0].data == NULL && t[1].data == NULL) {
+
+    if (t[0].data == NULL && t[1].data == NULL) {
         printf("Not found!\n");
         return OK;
     } else {
@@ -131,7 +135,6 @@ status inter_tree_find_closest(Tree* tree)
         data_print(t[0].data);
         data_print(t[1].data);
         printf("\n");
-        free(t);
         return OK;
     }
 }

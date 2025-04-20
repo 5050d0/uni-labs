@@ -22,7 +22,7 @@ Tree* tree_load(FILE*);
 status tree_insert(Tree* tree, size_t key, size_t val);
 status tree_delete(Tree* tree, size_t key, size_t rel, char all);
 Node* tree_find(Tree* tree, size_t key);
-Node* tree_find_close(Tree* tree, size_t key); // Node[2]
+status tree_find_close(Tree* tree, size_t key, Node* ans);
 status tree_print_traverse(Tree*, size_t);
 status tree_print_cool(Tree*);
 status tree_draw(Tree*);
