@@ -2,23 +2,25 @@ import matplotlib.pyplot as plt
 import pandas as pd
 import numpy as np
 def get_data(sort):
-    with open(f"vis/results_{sort}","r") as file:
+    with open(f"vis/results","r") as file:
         return pd.array(eval(file.read()))/10 
 
 def gen_file(z):
 
-    x = list(range(5,5000,5))
-    sorts = ["quick","heap","bubble"]
+    x = list( range(100000,5000000,50000))
     colors = {
-        "quick":"green",
-        "heap":"red",
-        "bubble":"blue"
+        "insert":"green",
+        "delete":"red",
+        "find":"blue",
+        "find_close":"black"
     }
     if z=="all":
-        
-        for sort in sorts:
-            y = get_data(sort)
-            plt.plot(x,y,color=colors[sort],label=sort)
+        data =get_data(1)
+        j=0
+        for i in ["insert","delete","find","find_close"]:
+            y = data[:,j]
+            j+=1
+            plt.plot(x,y,color=colors[i],label=i)
             plt.legend(loc="upper left")
     if z=="two":
         for sort in ["heap","quick"]:
@@ -52,8 +54,6 @@ def gen_file(z):
 
 
     plt.savefig(f"vis/graph_{z}")
-    #plt.show()
-for i in ["all","two","quick","bubble","heap"]:
-    
-    gen_file(i)
-    plt.clf()
+    #plt.show()  
+gen_file("all")
+plt.clf()

@@ -14,7 +14,7 @@ file(GLOB SOURCES3 "spd/*.c")
 add_executable(runprog.a ${SOURCES})
 add_executable(rundop.a ${SOURCES2})
 add_executable(runspeedtest.a ${SOURCES3})
-add_compile_options(-Wall -Wextra -Wpedantic -Werror -O3)
+add_compile_options(-Wall -Wextra -Wpedantic -Werror )#-O3)
 
 add_library(input SHARED lib/input.c)
 add_library(table SHARED lib/tree.c)

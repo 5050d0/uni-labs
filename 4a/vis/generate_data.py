@@ -8,12 +8,11 @@ def run(n):
     #return (run(n,sort,"stress")+run(n,sort,"meaning")+run(n,sort,"word"))/3
 
 results = []
-for n in range(5,500000,50):
-    if n%500==0:
-        print("=",end="")
-        print(n)
+for n in range(100000,5000000,50000):
+    print("=",end="")
+    print(n)
     results.append(run(n))
-with open(f"vis/results_{sort}","w") as file:
+with open(f"vis/results","w") as file:
     file.write(str(results))
 
 print()
