@@ -59,7 +59,8 @@ Tree* tree_load(FILE* file)
     size_t key = -1;
     while ((getline(&line, &len, file)) != -1) {
         size_t read = strtoul(line, &endptr, 10);
-        if (endptr == line || (*endptr != '\0') || (!isdigit(line[0]))) {
+        if (endptr == line || (*endptr != '\0' && *endptr != '\n') ||
+            (!isdigit(line[0]))) {
             free(line);
             tree_free(tree);
             return NULL;
@@ -77,11 +78,11 @@ Tree* tree_load(FILE* file)
         counter++;
     }
     free(line);
-    if (counter % 2 != 0) {
+    return tree;
+    if (counter % 2 != 1) {
         tree_free(tree);
         return NULL;
     }
-    return tree;
 }
 status tree_insert(Tree* tree, size_t key, size_t val)
 {

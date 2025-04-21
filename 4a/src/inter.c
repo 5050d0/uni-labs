@@ -140,7 +140,19 @@ status inter_tree_find_closest(Tree* tree)
 }
 Tree* inter_tree_load()
 {
-    Tree* tree = tree_new();
+    char* filename;
+    printf("Enter filename:");
+    if (get_key(&filename) != OK)
+        return NULL;
 
-    return tree;
+    FILE* file = fopen(filename, "r");
+    free(filename);
+    if (file == NULL) {
+        perror("Open failed");
+        return NULL;
+    } else {
+        Tree* tree = tree_load(file);
+        fclose(file);
+        return tree;
+    }
 }
