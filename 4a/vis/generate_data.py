@@ -8,7 +8,7 @@ def run(n):
     #return (run(n,sort,"stress")+run(n,sort,"meaning")+run(n,sort,"word"))/3
 
 results = []
-for n in range(100000,5000000,50000):
+for n in range(100000,5000000,5000):
     print("=",end="")
     print(n)
     results.append(run(n))

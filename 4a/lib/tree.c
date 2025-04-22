@@ -238,7 +238,7 @@ status tree_find_close(Tree* tree, size_t key, Node* ans)
 
     while (node) {
         if (node->key > key) {
-            if (closest_g == NULL || closest_g->key < node->key) {
+            if (closest_g == NULL || closest_g->key > node->key) {
                 closest_g = node;
             }
             node = node->left;
