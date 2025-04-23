@@ -150,6 +150,7 @@ status data_delete_rel(Data** ptrptr, size_t rel)
 Node* next(Node* node)
 {
     if (node->right != NULL) {
+        node = node->right;
         while (node->left != NULL) {
             node = node->left;
         }
