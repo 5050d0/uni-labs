@@ -213,8 +213,9 @@ status tree_delete(Tree* tree, size_t key, size_t rel, char all)
 }
 Node* tree_find(Tree* tree, size_t key)
 {
-    if (tree == NULL)
+    if (tree == NULL || tree->root == NULL)
         return NULL;
+
     Node** ptrptr = &tree->root;
 
     while (*ptrptr != NULL) {
@@ -332,7 +333,7 @@ status tree_print_traverse(Tree* tree, size_t n)
 
         if (prev == curr->parent) {
             if (has_n_decimals(n, curr->key)) {
-                data_print(curr->data);
+                node_print(curr);
                 printf("\n");
                 print = 1;
             }
@@ -354,13 +355,13 @@ status tree_print_traverse(Tree* tree, size_t n)
         curr = next;
     }
     if (!print) {
-        printf("No values found!");
+        printf("No values found!\n");
     }
     return OK;
 }
 void node_print(Node* node)
 {
-    printf("%lu-(", node->key);
+    printf("%lu:(", node->key);
     data_print(node->data);
     printf(") ");
 }

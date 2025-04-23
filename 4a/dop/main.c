@@ -16,6 +16,7 @@ int main(int argc, char** argv)
     func(tree, file, outfile);
     fclose(file);
     fclose(outfile);
+    tree_print_cool(tree);
     tree_free(tree);
     return 0;
 }

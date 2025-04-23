@@ -48,7 +48,7 @@ status inter_tree_delete(Tree* tree)
     if (get_size_t(&key) != OK)
         return ERR;
 
-    printf("Do you want to print all the releases? Y/N:");
+    printf("Do you want to delete all the releases? Y/N:");
     char* str;
     all = get_yn();
     if (all == 2)
