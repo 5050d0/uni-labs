@@ -471,25 +471,33 @@ status tree_print_dop(Tree* tree, FILE* outfile)
     if (tree == NULL)
         return ERR;
     Node* prev = NULL;
+
     Node* curr = tree->root;
-    while (curr) {
+
+    while (curr) { //ЛПК
         Node* next;
-
         if (prev == curr->parent) {
-            fprintf(outfile, "%lu:%lu\n", curr->key, curr->data->val);
-            print = 1;
-
             if (curr->left != NULL) {
                 next = curr->left;
             } else if (curr->right != NULL) {
                 next = curr->right;
             } else {
                 next = curr->parent;
+                fprintf(outfile, "%lu:%lu\n", curr->key, curr->data->val);
+                print = 1;
             }
         } else if (prev == curr->left) {
-            next = curr->right ? curr->right : curr->parent;
+            if (curr->right != NULL) {
+                next = curr->right;
+            } else {
+                next = curr->parent;
+                fprintf(outfile, "%lu:%lu\n", curr->key, curr->data->val);
+                print = 1;
+            }
         } else {
             next = curr->parent;
+            fprintf(outfile, "%lu:%lu\n", curr->key, curr->data->val);
+            print = 1;
         }
 
         prev = curr;
