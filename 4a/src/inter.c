@@ -108,6 +108,7 @@ status inter_data_print(Data* data)
             return OK;
         }
     }
+    return ERR;
 }
 status inter_tree_find_closest(Tree* tree)
 {
@@ -123,7 +124,7 @@ status inter_tree_find_closest(Tree* tree)
     if (tree_find_close(tree, key, t) != OK)
         return ERR;
 
-    switch ((t[0].data == NULL) + (t[1].data == NULL)) {
+    switch ((t[0].data != NULL) + (t[1].data != NULL)) {
     case 0:
         printf("Not found!\n");
         return OK;
@@ -150,9 +151,10 @@ status inter_tree_find_closest(Tree* tree)
         case 1:
             return inter_data_print(t[0].data);
         case 2:
-            inter_data_print(t[1].data);
+            return inter_data_print(t[1].data);
         }
     }
+    return ERR;
 }
 Tree* inter_tree_load()
 {
