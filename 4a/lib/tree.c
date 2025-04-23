@@ -247,7 +247,24 @@ status tree_find_close(Tree* tree, size_t key, Node* ans)
                 closest_l = node;
             }
             node = node->right;
-        } else {
+        } else { // key уже в дереве
+            Node* t;
+            if (node->right) {
+                t = node->right;
+                while (t->left)
+                    t = t->left;
+                if (closest_g == NULL || closest_g->key > t->key) {
+                    closest_g = t;
+                }
+            }
+            if (node->left) {
+                t = node->left;
+                while (t->right)
+                    t = t->right;
+                if (closest_l == NULL || closest_l->key < t->key) {
+                    closest_l = t;
+                }
+            }
             break;
         }
     }
