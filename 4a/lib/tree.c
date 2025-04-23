@@ -465,3 +465,38 @@ status tree_draw(Tree* tree)
 
     return OK;
 }
+status tree_print_dop(Tree* tree, FILE* outfile)
+{
+    char print = 0;
+    if (tree == NULL)
+        return ERR;
+    Node* prev = NULL;
+    Node* curr = tree->root;
+    while (curr) {
+        Node* next;
+
+        if (prev == curr->parent) {
+            fprintf(outfile, "%lu:%lu\n", curr->key, curr->data->val);
+            print = 1;
+
+            if (curr->left != NULL) {
+                next = curr->left;
+            } else if (curr->right != NULL) {
+                next = curr->right;
+            } else {
+                next = curr->parent;
+            }
+        } else if (prev == curr->left) {
+            next = curr->right ? curr->right : curr->parent;
+        } else {
+            next = curr->parent;
+        }
+
+        prev = curr;
+        curr = next;
+    }
+    if (!print) {
+        printf("No values found!");
+    }
+    return OK;
+}

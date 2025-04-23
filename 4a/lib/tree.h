@@ -33,3 +33,4 @@ void data_print(Data*);
 void data_print_rel(Data*, size_t rel);
 void node_print(Node*);
 void node_print_cool(Node*, char*, char, char);
+status tree_print_dop(Tree*, FILE*);
