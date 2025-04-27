@@ -74,8 +74,12 @@ status inter_tree_find(Tree* tree)
     printf("Enter key:");
     if (get_size_t(&key) != OK)
         return ERR;
-    Data* data = tree_find(tree, key)->data;
-    return inter_data_print(data);
+    Node* node = tree_find(tree, key);
+    if (!node) {
+        printf("Key not found!\n");
+        return OK;
+    }
+    return inter_data_print(node->data);
 }
 status inter_data_print(Data* data)
 {

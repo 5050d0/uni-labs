@@ -78,11 +78,11 @@ Tree* tree_load(FILE* file)
         counter++;
     }
     free(line);
-    return tree;
-    if (counter % 2 != 1) {
+    if (counter % 2 != 0) {
         tree_free(tree);
         return NULL;
     }
+    return tree;
 }
 status tree_insert(Tree* tree, size_t key, size_t val)
 {

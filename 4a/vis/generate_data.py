@@ -16,6 +16,6 @@ with open(f"vis/results","w") as file:
     file.write(str(results))
 
 print()
-print(sort,"DONE!")
+print("DONE!")
         
 
