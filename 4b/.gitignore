@@ -1,0 +1,4 @@
+.cache
+*.a
+*.so
+build
