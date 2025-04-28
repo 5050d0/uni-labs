@@ -8,7 +8,7 @@ def run(n):
     #return (run(n,sort,"stress")+run(n,sort,"meaning")+run(n,sort,"word"))/3
 
 results = []
-for n in range(100000,4000000,100000):
+for n in range(100000,3500000,100000):
     print("=",end="")
     print(n)
     results.append(sum([run(n) for _ in range(10)]))

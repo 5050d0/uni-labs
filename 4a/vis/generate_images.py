@@ -9,7 +9,7 @@ def get_data(sort):
 def gen_file(z):
 
     # x = list( range(100000,5000000,5000))
-    x = list(range(100000,4000000,100000))
+    x = list(range(100000,3500000,100000))
     colors = {
         "insert":"green",
         "delete":"red",

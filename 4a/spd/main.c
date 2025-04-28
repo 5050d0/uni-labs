@@ -17,8 +17,8 @@ int main(int argc, char** argv)
     Node t[2];
     // tree_print_cool(tree);
     // tree_draw(tree);
-    size_t* buffer = malloc(cycle);
-    for (size_t i = 0; i < n; i++) {
+    size_t* buffer = malloc(cycle * sizeof(size_t));
+    for (size_t i = 0; i < cycle; i++) {
         buffer[i] = rand();
     }
 
@@ -51,5 +51,6 @@ int main(int argc, char** argv)
     printf("%.16lf\n", (double)(find) / CLOCKS_PER_SEC);
     printf("%.16lf\n", (double)(find_close) / CLOCKS_PER_SEC);
     tree_free(tree);
+    free(buffer);
     return 0;
 }
