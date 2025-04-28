@@ -174,11 +174,69 @@ Node* next(Node* node)
     }
     return NULL;
 }
+
+Node* node_delete(Node* node, size_t key)
+{
+    if (!node)
+        return node;
+
+    if (key < node->key)
+        node->left = node_delete(node->left, key);
+    else if (key > node->key)
+        node->right = node_delete(node->right, key);
+    else {
+        if ((!node->right) || (!node->left)) {
+            Node* t = node->left ? node->left : node->right;
+            if (!t) {
+                free(node->data);
+                free(node);
+                node = NULL;
+            } else {
+                free(node->data);
+                *node = *t;
+                free(t);
+            }
+        } else {
+            Node* t = next(node);
+            node->key = t->key;
+            free(node->data);
+            node->data = t->data;
+            t->data = NULL;
+            node->right = node_delete(node->right, t->key);
+        }
+    }
+    if (!node)
+        return node;
+
+    node->height = 1 + max(get_height(node->left), get_height(node->right));
+
+    int balance = get_balance(node);
+
+    if (balance == 2) {
+        if (get_balance(node->left) >= 0)
+            return right_rotate(node);
+        else {
+            node->left = left_rotate(node->left);
+            return right_rotate(node);
+        }
+    } else if (balance == -2) {
+        if (get_balance(node->right) <= 0)
+            return left_rotate(node);
+        else {
+            node->right = right_rotate(node->right);
+            return left_rotate(node);
+        }
+    }
+
+    return node;
+}
+
 status tree_delete(Tree* tree, size_t key)
 {
     Node* node = tree_find(tree, key);
     if (node == NULL)
         return ERR_NOT_FOUND;
+    tree->root = node_delete(tree->root, key);
     return OK;
 }
 Node* tree_find(Tree* tree, size_t key)
