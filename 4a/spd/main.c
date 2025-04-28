@@ -17,10 +17,14 @@ int main(int argc, char** argv)
     Node t[2];
     // tree_print_cool(tree);
     // tree_draw(tree);
+    size_t* buffer = malloc(cycle);
+    for (size_t i = 0; i < n; i++) {
+        buffer[i] = rand();
+    }
 
     Tree* tree = tree_new();
     for (size_t i = 0; i < n; i++) {
-        tree_insert(tree, rand(), rand());
+        tree_insert(tree, rand(), 0);
     }
     timer = clock();
     for (size_t i = 0; i < cycle; i++)
@@ -34,21 +38,13 @@ int main(int argc, char** argv)
 
     timer = clock();
     for (size_t i = 0; i < cycle; i++)
-        tree_delete(tree, rand(), 0, 1);
-    delete += clock() - timer;
-
-    // Пересоздаем дерево из-за изменений при удалении
-
-    tree_free(tree);
-    tree = tree_new();
-    for (size_t i = 0; i < n; i++) {
-        tree_insert(tree, rand(), rand());
-    }
+        tree_insert(tree, buffer[i], 0);
+    insert += clock() - timer;
 
     timer = clock();
     for (size_t i = 0; i < cycle; i++)
-        tree_insert(tree, rand(), rand());
-    insert += clock() - timer;
+        tree_delete(tree, buffer[i], 0, 1);
+    delete += clock() - timer;
 
     printf("%.16lf\n", (double)(insert) / CLOCKS_PER_SEC);
     printf("%.16lf\n", (double)(delete) / CLOCKS_PER_SEC);

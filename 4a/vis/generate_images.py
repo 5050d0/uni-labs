@@ -2,12 +2,14 @@ import matplotlib.pyplot as plt
 import pandas as pd
 import numpy as np
 def get_data(sort):
+    array = np.array
     with open(f"vis/results","r") as file:
         return np.matrix(eval(file.read()))
 
 def gen_file(z):
 
-    x = list( range(100000,5000000,5000))
+    # x = list( range(100000,5000000,5000))
+    x = list(range(100000,4000000,100000))
     colors = {
         "insert":"green",
         "delete":"red",
@@ -23,7 +25,7 @@ def gen_file(z):
         plt.plot(x,y,color=colors[i],label=i)
         plt.legend(loc="upper left")
     plt.legend(loc="upper left")
-    plt.ylabel("Time of 100000 operations  [s]")
+    plt.ylabel("Time of 1,000,000 operations  [s]")
     plt.xlabel("Number of elements in array")
 
     plt.savefig(f"vis/graph_{z}")
