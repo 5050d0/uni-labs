@@ -150,6 +150,9 @@ status tree_insert(Tree* tree, size_t key, char* val)
         return ERR_DUP;
     if (tree->root) {
         tree->root = node_insert(tree->root, key, val);
+        if (!tree->root) {
+            return ERR;
+        }
         return OK;
     } else {
         Node* node = calloc(1, sizeof(Node));
