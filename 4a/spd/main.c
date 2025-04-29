@@ -8,7 +8,7 @@ int main(int argc, char** argv)
     if (argc != 2)
         return 1;
     size_t n = strtoul(argv[1], NULL, 10);
-    size_t cycle = 100000;
+    size_t cycle = 50000;
     clock_t insert = 0;
     clock_t delete = 0;
     clock_t find = 0;
