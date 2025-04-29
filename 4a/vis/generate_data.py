@@ -7,11 +7,10 @@ def run(n):
 
     #return (run(n,sort,"stress")+run(n,sort,"meaning")+run(n,sort,"word"))/3
 
-results = []
-for n in range(100000,4500000,100000):
+for n in range(100_000,4_600_000,200_000):
     print("=",end="")
     print(n)
-    results.append(sum([run(n) for _ in range(15)]))
+    results.append(sum([run(n) for _ in range(100)]))
 with open(f"vis/results","w") as file:
     file.write(str(results))
 
