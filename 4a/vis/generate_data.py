@@ -6,7 +6,7 @@ def run(n):
     return np.array(list(map(float,str(a)[2:-1].split("\\n")[:-1])))
 
     #return (run(n,sort,"stress")+run(n,sort,"meaning")+run(n,sort,"word"))/3
-
+results=[]
 for n in range(100_000,4_600_000,200_000):
     print("=",end="")
     print(n)
