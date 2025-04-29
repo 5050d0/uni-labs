@@ -8,7 +8,7 @@ int main(int argc, char** argv)
     if (argc != 2)
         return 1;
     size_t n = strtoul(argv[1], NULL, 10);
-    size_t cycle = 100000;
+    size_t cycle = 50000;
     clock_t insert = 0;
     clock_t delete = 0;
     clock_t find = 0;
@@ -17,6 +17,10 @@ int main(int argc, char** argv)
     Node t[2];
     // tree_print_cool(tree);
     // tree_draw(tree);
+    size_t* buffer = malloc(cycle * sizeof(size_t));
+    for (size_t i = 0; i < cycle; i++) {
+        buffer[i] = rand();
+    }
 
     Tree* tree = tree_new();
     for (size_t i = 0; i < n; i++) {
@@ -34,26 +38,19 @@ int main(int argc, char** argv)
 
     timer = clock();
     for (size_t i = 0; i < cycle; i++)
-        tree_delete(tree, rand());
-    delete += clock() - timer;
-
-    // Пересоздаем дерево из-за изменений при удалении
-
-    tree_free(tree);
-    tree = tree_new();
-    for (size_t i = 0; i < n; i++) {
-        tree_insert(tree, rand(), NULL);
-    }
+        tree_insert(tree, buffer[i], NULL);
+    insert += clock() - timer;
 
     timer = clock();
     for (size_t i = 0; i < cycle; i++)
-        tree_insert(tree, rand(), NULL);
-    insert += clock() - timer;
+        tree_delete(tree, buffer[i]);
+    delete += clock() - timer;
 
     printf("%.16lf\n", (double)(insert) / CLOCKS_PER_SEC);
     printf("%.16lf\n", (double)(delete) / CLOCKS_PER_SEC);
     printf("%.16lf\n", (double)(find) / CLOCKS_PER_SEC);
     printf("%.16lf\n", (double)(find_close) / CLOCKS_PER_SEC);
     tree_free(tree);
+    free(buffer);
     return 0;
 }
