@@ -1,5 +1,4 @@
 import matplotlib.pyplot as plt
-import pandas as pd
 import numpy as np
 def get_data(sort):
     array = np.array
@@ -45,15 +44,15 @@ names= ["insert","delete","find","find_close"]
 
     
 def main():
-    # plt.ylabel("Time of 5,000,000 operations  [s]")
-    # plt.xlabel("Number of elements in array")
 
     x = list(range(100_000,4_200_000,200_000))
     data =get_data(1)
     print(data)
-    j=0
-    fig, ax = plt.subplots(3,2)
+    fig, ax = plt.subplots(2,3)
     ax = ax.flatten()
+    for t in ax:
+        t.set_ylabel("Time of 5,000,000 operations  [s]")
+        t.set_xlabel("Number of elements in array")
 
     for i in range(4):
         y = data[:,i]
