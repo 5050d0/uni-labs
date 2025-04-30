@@ -40,7 +40,7 @@ def draw_fits(ax,x,data):
     ax.set_title("All fits")
 
 colors=["green","red","blue","black","grey","purple"]
-names= ["insert","delete","find","find_close"]
+names= ["insert","delete","find","find_min"]
     
 
     
