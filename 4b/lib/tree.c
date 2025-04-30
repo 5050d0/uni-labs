@@ -356,8 +356,9 @@ void node_draw(Node* node, FILE* file)
 {
     if (!node)
         return;
-    fprintf(file, "%lu [label=\"%lu %lu\"]\n", node->key, node->key,
-            node->height);
+    // fprintf(file, "%lu [label=\"%lu %lu\"]\n", node->key, node->key,
+    //         node->height);
+    fprintf(file, "%lu [label=\"%lu\"]\n", node->key, node->key);
     if (node->left != NULL)
         fprintf(file, "%lu->%lu\n", node->key, node->left->key);
     if (node->right != NULL)
