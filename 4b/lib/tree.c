@@ -265,7 +265,8 @@ Node* tree_find_min(Tree* tree)
     if (tree == NULL)
         return NULL;
     Node* node = tree->root;
-    while (node) {
+
+    while (node && node->left) {
         node = node->left;
     }
     return node;

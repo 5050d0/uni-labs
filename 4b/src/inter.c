@@ -86,7 +86,7 @@ status inter_tree_find(Tree* tree)
 status inter_tree_find_min(Tree* tree)
 {
     Node* node = tree_find_min(tree);
-    if (!node) {
+    if (node == NULL) {
         printf("Min not found! Is tree empty?\n");
     } else {
         printf("Value:\n%s\n", node->data);
