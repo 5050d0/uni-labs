@@ -89,7 +89,7 @@ status inter_tree_find_min(Tree* tree)
     if (node == NULL) {
         printf("Min not found! Is tree empty?\n");
     } else {
-        printf("Value:\n%s\n", node->data);
+        printf("Key:\n%lu\nValue:\n%s\n", node->key, node->data);
     }
     return OK;
 }
