@@ -11,7 +11,7 @@ size_t menu()
         return 0;
     }
 }
-Tree* inter_tree_load()
+Graph* inter_graph_load()
 {
     char* filename;
     printf("Enter filename:");
@@ -24,8 +24,8 @@ Tree* inter_tree_load()
         perror("Open failed");
         return NULL;
     } else {
-        Tree* tree = tree_load(file);
+        Graph* graph = graph_load(file);
         fclose(file);
-        return tree;
+        return graph;
     }
 }
