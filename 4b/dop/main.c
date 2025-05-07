@@ -16,18 +16,14 @@ int main(int argc, char** argv)
         perror("Can't open file!");
     }
     char* endptr = NULL;
-    // size_t read = strtoul(argv[2], &endptr, 10);
-    // if (endptr == argv[2] || (*endptr != '\0' && *endptr != '\n') ||
-    //     (!isdigit(argv[2][0]))) {
-    //     printf("Usage: %s filename number\n", argv[0]);
-    //     return 1;
-    // }
     Tree* tree = tree_new();
+
     if (tree_build(tree, file, argv[0]) != 0) {
         printf("Error building tree!\n");
         return 1;
     }
     fclose(file);
+
     char run = 1;
     size_t a;
     while (run) {

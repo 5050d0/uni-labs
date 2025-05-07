@@ -280,13 +280,13 @@ char node_print_traverse(Node* node, size_t n)
 {
     if (!node)
         return 0;
-    char a = node_print_traverse(node->left, n) |
-             node_print_traverse(node->right, n);
+    char a = node_print_traverse(node->right, n);
     if (node->key <= n) {
         node_print(node);
         printf("\n");
         a = 1;
     }
+    a = a | node_print_traverse(node->left, n);
     return a;
 }
 status tree_print_traverse(Tree* tree, size_t n)
