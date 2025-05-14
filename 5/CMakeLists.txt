@@ -12,10 +12,12 @@ file(GLOB SOURCES2 "dop/*.c")
 
 add_executable(runprog.a ${SOURCES})
 add_executable(rundop.a ${SOURCES2})
-add_compile_options(-Wall -Wextra -Wpedantic -Werror -g -O0 )#-O3)
+add_compile_options(-Wall -Wextra -Wpedantic  -g -O0 )#-O3)
 
 add_library(input SHARED lib/input.c)
 add_library(graph SHARED lib/graph.c)
+add_library(queue SHARED lib/queue.c)
 
+target_link_libraries(graph queue)
 target_link_libraries(runprog.a graph input)
 target_link_libraries(rundop.a graph input)

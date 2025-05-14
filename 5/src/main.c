@@ -1,10 +1,10 @@
-#include "tree.h"
+#include "graph.h"
 #include "inter.h"
 #include "input.h"
 int main()
 {
     size_t a;
-    Tree* tree = tree_new();
+    Graph* graph = graph_new();
     char run = 1;
     while (run == 1) {
         a = menu();
@@ -13,43 +13,43 @@ int main()
             run = 0;
             break;
         case 1:
-            if (inter_tree_insert(tree) != OK)
+            if (inter_graph_insert(graph) != OK)
                 run = 0;
             break;
         case 2:
-            if (inter_tree_delete(tree) != OK)
+            if (inter_graph_delete(graph) != OK)
                 run = 0;
             break;
         case 3:
-            if (inter_tree_find(tree) != OK)
+            if (inter_graph_find_path(graph) != OK)
                 run = 0;
             break;
         case 4:
-            if (inter_tree_find_min(tree) != OK)
+            if (inter_graph_traverse(graph) != OK)
                 run = 0;
             break;
         case 5:
-            if (inter_tree_print_traversal(tree) != OK)
+            if (graph_print_adj(graph) != OK)
                 run = 0;
             break;
         case 6:
-            if (tree_print_cool(tree) != OK)
+            if (graph_print(graph) != OK)
                 run = 0;
             break;
         case 7:
-            if (tree_draw(tree) != OK)
+            if (graph_draw(graph) != OK)
                 run = 0;
             break;
         case 8:
-            Tree* newtree = inter_tree_load();
-            if (newtree != NULL) {
-                tree_free(tree);
-                tree = newtree;
+            Graph* newgraph = inter_graph_load();
+            if (newgraph != NULL) {
+                graph_free(graph);
+                graph = newgraph;
             }
             break;
         }
     }
     printf("Exiting...\n");
-    tree_free(tree);
+    graph_free(graph);
     return 0;
 }
