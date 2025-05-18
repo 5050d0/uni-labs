@@ -2,7 +2,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include "misc.h"
-
+#include "tree.h"
 typedef struct Vec2 {
     size_t x;
     size_t y;
@@ -11,7 +11,7 @@ typedef struct AList {
     size_t index;
     struct AList* next;
 } AList;
-typedef enum Vtype { NORMAL = 0, ENTRANCE = 1, EXIT = 2 } Vtype;
+typedef enum Vtype { NORMAL = 0, ENTRANCE = 1, EXIT = 2, DELETED = -1 } Vtype;
 typedef struct Vertex {
     struct Vec2 coord;
     enum Vtype type;
@@ -22,8 +22,7 @@ typedef struct Graph {
     Vertex* vert;
 } Graph;
 typedef struct Path {
-    size_t size;
-    Vertex* vert;
+    Tree* tree;
 } Path;
 
 Graph* graph_new();
@@ -41,6 +40,7 @@ status graph_traverse(Graph*, size_t index);
 size_t graph_get_vert_coord(Graph* graph, Vec2 coord);
 
 status graph_draw(Graph*);
+status graph_draw_path(Graph*, Path*);
 status graph_print(Graph*);
 status graph_print_adj(Graph*);
 

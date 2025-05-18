@@ -1,13 +1,15 @@
 #include "graph.h"
 #include "misc.h"
 #include "queue.h"
+#include "tree.h"
 #include <stdlib.h>
+#include <string.h>
 
 status graph_traverse(Graph* graph, size_t index)
 {
     if (!graph || !graph->vert)
         return ERR;
-    if (graph->vert->type != ENTRANCE)
+    if (graph->vert[index].type != ENTRANCE)
         return ERR;
 
     queue* queue = queue_new();
@@ -41,13 +43,23 @@ status graph_traverse(Graph* graph, size_t index)
     queue_free(queue);
     return ERR_NOT_FOUND;
 }
-status graph_delete_idx(Graph*, size_t index)
+AList* AList_delete(AList* alist, size_t val)
 {
-    return OK;
-}
-status graph_delete_coord(Graph*, struct Vec2 coord)
-{
-    return OK;
+    if (alist->index == val) {
+        AList* t = alist->next;
+        free(alist);
+        return t;
+    } else {
+        for (AList* i = alist; i->next != NULL; i = i->next) {
+            if (i->next->index == val) {
+                AList* t = i->next;
+                i->next = i->next->next;
+                free(t);
+                return alist;
+            }
+        }
+        return alist;
+    }
 }
 void AList_free(AList* alist)
 {
@@ -56,6 +68,28 @@ void AList_free(AList* alist)
         t = alist;
         alist = alist->next;
         free(t);
+    }
+}
+status graph_delete_idx(Graph* graph, size_t index)
+{
+    Vertex* vert = graph->vert + index;
+
+    for (AList* j = vert->adj; j; j = j->next) {
+        graph->vert[j->index].adj =
+            AList_delete(graph->vert[j->index].adj, index);
+    }
+    graph->vert[index].type = DELETED;
+    AList_free(graph->vert[index].adj);
+    graph->vert[index].adj = NULL;
+    return OK;
+}
+status graph_delete_coord(Graph* graph, Vec2 coord)
+{
+    size_t a = graph_get_vert_coord(graph, coord);
+    if (a == (size_t)-1)
+        return ERR_NOT_FOUND;
+    else {
+        return graph_delete_idx(graph, a);
     }
 }
 void graph_free(Graph* graph)
@@ -84,7 +118,7 @@ Graph* graph_load(FILE* file)
 void path_free(Path* path)
 {
     if (path) {
-        free(path->vert);
+        tree_free(path->tree);
     }
     free(path);
 }
@@ -114,7 +148,8 @@ char vec2_cmp(Vec2 a, Vec2 b)
 size_t graph_get_vert_coord(Graph* graph, Vec2 coord)
 {
     for (size_t i = 0; i < graph->size; i++) {
-        if (vec2_cmp(graph->vert[i].coord, coord)) {
+        if (vec2_cmp(graph->vert[i].coord, coord) &&
+            graph->vert[i].type != DELETED) {
             return i;
         }
     }
@@ -151,22 +186,12 @@ status graph_add_coord(Graph* graph, Vtype type, Vec2 coord)
     a->adj = NULL;
 
     for (size_t i = 0; i < graph->size - 1; i++) {
-        if (vec2_adj(coord, graph->vert[i].coord)) {
+        if (vec2_adj(coord, graph->vert[i].coord) &&
+            graph->vert[i].type != DELETED) {
             if (AList_insert(&a->adj, i) != OK)
                 return ERR;
             if (AList_insert(&graph->vert[i].adj, graph->size - 1) != OK)
                 return ERR;
-
-            // if (a->deg > 4)
-            //     return ERR;
-            // a->adj[a->deg] = i;
-            // a->deg++;
-
-            // if (vert4_insert(graph->vert[i].adj, graph->vert[i].deg,
-            //                  graph->size - 1) != 0)
-            //     return ERR;
-            // else
-            //     graph->vert[i].deg++;
         }
     }
 
@@ -219,11 +244,52 @@ status graph_draw(Graph* graph)
 
     for (size_t i = 0; i < graph->size; i++) {
         Vertex* vert = graph->vert + i;
-        fprintf(file, "%lu [label=\"%s\\n coords:%lu %lu\"]\n", i,
-                a[vert->type], vert->coord.x, vert->coord.y);
+        if (vert->type != DELETED) {
+            fprintf(file, "%lu [label=\"%s\\n coords:%lu %lu\"]\n", i,
+                    a[vert->type], vert->coord.x, vert->coord.y);
 
-        for (AList* j = vert->adj; j; j = j->next) {
-            fprintf(file, "%lu--%lu\n", i, j->index);
+            for (AList* j = vert->adj; j; j = j->next) {
+                fprintf(file, "%lu--%lu\n", i, j->index);
+            }
+        }
+    }
+
+    fprintf(file, "}\n");
+    fclose(file);
+
+    system("dot -Tpng graph.dot -o graph.png");
+    system("viu graph.png");
+
+    return OK;
+}
+status graph_draw_path(Graph* graph, Path* path)
+{
+    const char a[3][10] = { "Normal", "Entrance", "Exit" };
+    if (!graph)
+        return ERR;
+    if (!graph->vert)
+        return OK;
+    FILE* file = fopen("graph.dot", "w");
+    if (file == NULL)
+        printf("Error writing to graph.dot, can't draw the graph!\n");
+
+    fprintf(file, "strict graph G {\n");
+    // fprintf(file, "node [shape=circle];\n");
+
+    for (size_t i = 0; i < graph->size; i++) {
+        Vertex* vert = graph->vert + i;
+        if (vert->type != DELETED) {
+            if (tree_find(path->tree, i)) {
+                fprintf(file,
+                        "%lu [label=\"%s\\n coords:%lu %lu\", color=red]\n", i,
+                        a[vert->type], vert->coord.x, vert->coord.y);
+            } else {
+                fprintf(file, "%lu [label=\"%s\\n coords:%lu %lu\"]\n", i,
+                        a[vert->type], vert->coord.x, vert->coord.y);
+            }
+            for (AList* j = vert->adj; j; j = j->next) {
+                fprintf(file, "%lu--%lu\n", i, j->index);
+            }
         }
     }
 
@@ -244,11 +310,14 @@ status graph_print_adj(Graph* graph)
 
     for (size_t i = 0; i < graph->size; i++) {
         Vertex v = graph->vert[i];
-        printf("%lu (%lu, %lu): ", i, v.coord.x, v.coord.y);
-        for (AList* j = v.adj; j; j = j->next) {
-            printf("%lu ", j->index);
+
+        if (v.type != DELETED) {
+            printf("%lu (%lu, %lu): ", i, v.coord.x, v.coord.y);
+            for (AList* j = v.adj; j; j = j->next) {
+                printf("%lu ", j->index);
+            }
+            printf("\n");
         }
-        printf("\n");
     }
     return OK;
 }
@@ -312,9 +381,69 @@ status graph_print(Graph* graph)
     return OK;
 }
 
-Path* graph_path(Graph*, Vec2 from, Vec2 to)
+Path* graph_path(Graph* graph, Vec2 from, Vec2 to)
 {
-    return NULL;
+    Tree* tree = tree_new();
+
+    size_t from_index = graph_get_vert_coord(graph, from);
+    size_t to_index = graph_get_vert_coord(graph, to);
+    if (from_index == (size_t)-1 || to_index == (size_t)-1 ||
+        graph->vert[to_index].type != EXIT ||
+        graph->vert[from_index].type != ENTRANCE) {
+        return NULL;
+    }
+
+    size_t* d = malloc(sizeof(size_t) * graph->size);
+    size_t* path = malloc(sizeof(size_t) * graph->size);
+    for (size_t i = 0; i < graph->size; i++)
+        d[i] = -1;
+
+    d[from_index] = 0;
+    tree_insert(tree, 0, from_index);
+    while (tree->root) {
+        tree_node* curr_node = tree_find_min(tree);
+        size_t cur_d = curr_node->key;
+        size_t v = curr_node->data;
+        tree_delete(tree, cur_d);
+
+        if (cur_d > d[v])
+            continue;
+
+        for (AList* j = graph->vert[v].adj; j; j = j->next) {
+            if (d[j->index] > d[v] + 1) {
+                d[j->index] = d[v] + 1;
+                path[j->index] = v;
+
+                size_t effective = 0;
+                while (tree_find(tree, d[j->index] + effective))
+                    effective++;
+                tree_insert(tree, d[j->index] + effective, j->index);
+            }
+        }
+    }
+
+    if (d[to_index] == (size_t)-1) {
+        tree_free(tree);
+        free(d);
+        free(path);
+        return NULL;
+
+    } else {
+        Path* answer = malloc(sizeof(Path));
+        answer->tree = tree_new();
+        tree_insert(answer->tree, from_index, from_index);
+
+        size_t v = to_index;
+        while (v != from_index) {
+            tree_insert(answer->tree, v, v);
+            v = path[v];
+        }
+
+        tree_free(tree);
+        free(d);
+        free(path);
+        return answer;
+    }
 }
 status graph_mod(Graph*, Vec2 from, Vec2 to)
 {

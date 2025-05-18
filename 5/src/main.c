@@ -29,18 +29,26 @@ int main()
                 run = 0;
             break;
         case 5:
-            if (graph_print_adj(graph) != OK)
+            if (inter_graph_find_path(graph) != OK)
                 run = 0;
             break;
         case 6:
-            if (graph_print(graph) != OK)
+            if (inter_graph_reduce(graph) != OK)
                 run = 0;
             break;
         case 7:
-            if (graph_draw(graph) != OK)
+            if (graph_print_adj(graph) != OK)
                 run = 0;
             break;
         case 8:
+            if (graph_print(graph) != OK)
+                run = 0;
+            break;
+        case 9:
+            if (graph_draw(graph) != OK)
+                run = 0;
+            break;
+        case 10:
             Graph* newgraph = inter_graph_load();
             if (newgraph != NULL) {
                 graph_free(graph);

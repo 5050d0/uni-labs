@@ -62,14 +62,15 @@ status inter_graph_insert(Graph* graph)
     }
     return OK;
 }
+
 status inter_graph_delete(Graph* graph)
 {
     struct Vec2 coord;
     printf("Enter x coordinate:");
-    if (get_size_t_limited(&coord.x, 0, 2) != OK)
+    if (get_size_t(&coord.x) != OK)
         return ERR;
     printf("Enter y coordinate:");
-    if (get_size_t_limited(&coord.y, 0, 2) != OK)
+    if (get_size_t(&coord.y) != OK)
         return ERR;
 
     switch (graph_delete_coord(graph, coord)) {
@@ -120,4 +121,32 @@ status inter_graph_traverse(Graph* graph)
         }
     }
 };
-status inter_graph_find_path(Graph* Graph) {};
+status inter_graph_find_path(Graph* graph)
+{
+    Vec2 ent;
+    printf("Enter the coords of the entrance:\nx:");
+    if (get_size_t(&ent.x) != OK)
+        return ERR;
+    printf("y:");
+    if (get_size_t(&ent.y) != OK)
+        return ERR;
+    Vec2 ext;
+    printf("Enter the coords of the exit:\nx:");
+    if (get_size_t(&ext.x) != OK)
+        return ERR;
+    printf("y:");
+    if (get_size_t(&ext.y) != OK)
+        return ERR;
+
+    Path* path = graph_path(graph, ent, ext);
+    if (path) {
+        graph_draw_path(graph, path);
+        path_free(path);
+    } else {
+        printf("Couldn't find the shortest path!\n");
+    }
+    return OK;
+}
+status inter_graph_reduce(Graph* Graph)
+{
+}
