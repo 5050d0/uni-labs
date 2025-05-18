@@ -9,17 +9,16 @@ size_t menu();
     "Menu:\n"                                                      \
     "\t1.Insert vertex into the graph\n"                           \
     "\t2.Delete vertex from the graph\n"                           \
-    "\t3.Find path between two vertices\n"                         \
-    "\t4.Traverse the graph\n"                                     \
-    "\t5.Find the shortest path between an entrance and an exit\n" \
-    "\t6.Reduce the graph\n"                                       \
-    "\t7.Print the graph(adj. list)\n"                             \
-    "\t8.Print the graph\n"                                        \
-    "\t9.Draw the graph\n"                                         \
-    "\t10.Load a graph from a text file\n"                         \
+    "\t3.Traverse the graph\n"                                     \
+    "\t4.Find the shortest path between an entrance and an exit\n" \
+    "\t5.Reduce the graph\n"                                       \
+    "\t6.Print the graph(adj. list)\n"                             \
+    "\t7.Print the graph\n"                                        \
+    "\t8.Draw the graph\n"                                         \
+    "\t9.Load a graph from a text file\n"                          \
     "\t0.Exit program\n"                                           \
     "Choose:"
-#define MENU_LEN 10
+#define MENU_LEN 9
 
 status inter_graph_insert(Graph* Graph);
 status inter_graph_delete(Graph* Graph);

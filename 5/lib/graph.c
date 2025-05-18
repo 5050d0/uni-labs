@@ -1,4 +1,5 @@
 #include "graph.h"
+#include "inter.h"
 #include "misc.h"
 #include "queue.h"
 #include "tree.h"
@@ -102,7 +103,6 @@ void graph_free(Graph* graph)
         }
         free(graph->vert);
     }
-    free(graph);
 }
 Graph* graph_new()
 {
@@ -414,10 +414,7 @@ Path* graph_path(Graph* graph, Vec2 from, Vec2 to)
                 d[j->index] = d[v] + 1;
                 path[j->index] = v;
 
-                size_t effective = 0;
-                while (tree_find(tree, d[j->index] + effective))
-                    effective++;
-                tree_insert(tree, d[j->index] + effective, j->index);
+                tree_insert(tree, d[j->index], j->index);
             }
         }
     }
@@ -445,7 +442,18 @@ Path* graph_path(Graph* graph, Vec2 from, Vec2 to)
         return answer;
     }
 }
-status graph_mod(Graph*, Vec2 from, Vec2 to)
+status graph_mod(Graph* graph, Vec2 from, Vec2 to)
 {
+    Path* path = graph_path(graph, from, to);
+    Graph newgraph = { 0, NULL };
+    for (size_t i = 0; i < graph->size; i++) {
+        if (tree_find(path->tree, i)) {
+            graph_add_coord(&newgraph, graph->vert[i].type,
+                            graph->vert[i].coord);
+        }
+    }
+    path_free(path);
+    graph_free(graph);
+    *graph = newgraph;
     return OK;
 }

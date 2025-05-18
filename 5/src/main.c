@@ -21,37 +21,34 @@ int main()
                 run = 0;
             break;
         case 3:
-            if (inter_graph_find_path(graph) != OK)
-                run = 0;
-            break;
-        case 4:
             if (inter_graph_traverse(graph) != OK)
                 run = 0;
             break;
-        case 5:
+        case 4:
             if (inter_graph_find_path(graph) != OK)
                 run = 0;
             break;
-        case 6:
+        case 5:
             if (inter_graph_reduce(graph) != OK)
                 run = 0;
             break;
-        case 7:
+        case 6:
             if (graph_print_adj(graph) != OK)
                 run = 0;
             break;
-        case 8:
+        case 7:
             if (graph_print(graph) != OK)
                 run = 0;
             break;
-        case 9:
+        case 8:
             if (graph_draw(graph) != OK)
                 run = 0;
             break;
-        case 10:
+        case 9:
             Graph* newgraph = inter_graph_load();
             if (newgraph != NULL) {
                 graph_free(graph);
+                free(graph);
                 graph = newgraph;
             }
             break;
@@ -59,5 +56,6 @@ int main()
     }
     printf("Exiting...\n");
     graph_free(graph);
+    free(graph);
     return 0;
 }
