@@ -149,21 +149,7 @@ status inter_graph_find_path(Graph* graph)
 }
 status inter_graph_reduce(Graph* graph)
 {
-    Vec2 ent;
-    printf("Enter the coords of the entrance:\nx:");
-    if (get_size_t(&ent.x) != OK)
-        return ERR;
-    printf("y:");
-    if (get_size_t(&ent.y) != OK)
-        return ERR;
-    Vec2 ext;
-    printf("Enter the coords of the exit:\nx:");
-    if (get_size_t(&ext.x) != OK)
-        return ERR;
-    printf("y:");
-    if (get_size_t(&ext.y) != OK)
-        return ERR;
-    if (graph_mod(graph, ent, ext) != OK) {
+    if (graph_mod(graph) != OK) {
         printf("Error!\n");
         return ERR;
     }

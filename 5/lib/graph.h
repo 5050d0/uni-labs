@@ -45,4 +45,4 @@ status graph_print(Graph*);
 status graph_print_adj(Graph*);
 
 Path* graph_path(Graph*, Vec2 from, Vec2 to);
-status graph_mod(Graph*, Vec2 from, Vec2 to);
+status graph_mod(Graph*);

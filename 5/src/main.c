@@ -48,7 +48,6 @@ int main()
             Graph* newgraph = inter_graph_load();
             if (newgraph != NULL) {
                 graph_free(graph);
-                free(graph);
                 graph = newgraph;
             }
             break;
@@ -56,6 +55,5 @@ int main()
     }
     printf("Exiting...\n");
     graph_free(graph);
-    free(graph);
     return 0;
 }

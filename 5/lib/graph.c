@@ -10,8 +10,8 @@ status graph_traverse(Graph* graph, size_t index)
 {
     if (!graph || !graph->vert)
         return ERR;
-    if (graph->vert[index].type != ENTRANCE)
-        return ERR;
+    // if (graph->vert[index].type != ENTRANCE)
+    //     return ERR;
 
     queue* queue = queue_new();
     if (!queue)
@@ -103,6 +103,7 @@ void graph_free(Graph* graph)
         }
         free(graph->vert);
     }
+    free(graph);
 }
 Graph* graph_new()
 {
@@ -111,7 +112,6 @@ Graph* graph_new()
 Graph* graph_load(FILE* file)
 {
     Graph* graph = graph_new();
-
     return graph;
 }
 
@@ -347,7 +347,7 @@ status graph_print(Graph* graph)
     for (size_t i = 0; i < y_max - y_min + 1; i++) {
         struct Vec2 coord;
         char* line = calloc(x_max - x_min + 2, sizeof(char));
-        if (line[i])
+        if (!line)
             return ERR;
 
         for (size_t j = 0; j < x_max - x_min + 1; j++) {
@@ -442,18 +442,32 @@ Path* graph_path(Graph* graph, Vec2 from, Vec2 to)
         return answer;
     }
 }
-status graph_mod(Graph* graph, Vec2 from, Vec2 to)
+status graph_mod(Graph* graph)
 {
-    Path* path = graph_path(graph, from, to);
-    Graph newgraph = { 0, NULL };
+    // size_t current = graph_get_vert_coord(graph, from);
+    // size_t endindex = graph_get_vert_coord(graph, to);
+
     for (size_t i = 0; i < graph->size; i++) {
-        if (tree_find(path->tree, i)) {
-            graph_add_coord(&newgraph, graph->vert[i].type,
-                            graph->vert[i].coord);
+        Vertex* vert = graph->vert + i;
+        size_t len = 0;
+        size_t* verts = NULL;
+
+        for (AList* j = vert->adj; j; j = j->next) {
+            len++;
+            verts = realloc(verts, len * sizeof(size_t));
+            verts[len - 1] = j->index;
         }
+        for (size_t j = 0; j < len; j++) {
+            graph->vert[verts[j]].adj =
+                AList_delete(graph->vert[verts[j]].adj, i);
+            vert->adj = AList_delete(vert->adj, verts[j]);
+            if (graph_traverse(graph, verts[j]) != OK ||
+                graph_traverse(graph, i) != OK) {
+                AList_insert(&graph->vert[verts[j]].adj, i);
+                AList_insert(&vert->adj, verts[j]);
+            }
+        }
+        free(verts);
     }
-    path_free(path);
-    graph_free(graph);
-    *graph = newgraph;
     return OK;
 }
