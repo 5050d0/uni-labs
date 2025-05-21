@@ -131,7 +131,7 @@ tree_node* next_node(tree_node* node)
     return curr;
 }
 
-static tree_node* node_delete(tree_node* root, size_t key)
+tree_node* node_delete(tree_node* root, size_t key)
 {
     if (!root)
         return root;
@@ -209,4 +209,63 @@ tree_node* tree_find_min(Tree* tree)
     while (curr && curr->left)
         curr = curr->left;
     return curr;
+}
+tree_node* node_delete_exact(tree_node* root, size_t key, size_t val)
+{
+    if (!root)
+        return NULL;
+
+    if (key < root->key) {
+        root->left = node_delete_exact(root->left, key, val);
+    } else if (key > root->key) {
+        root->right = node_delete_exact(root->right, key, val);
+    } else {
+        // key matches – check value
+        if (root->data == val) {
+            // Found exact match
+            if (!root->left || !root->right) {
+                tree_node* temp = root->left ? root->left : root->right;
+                free(root);
+                return temp;
+            } else {
+                tree_node* succ = next_node(root);
+                root->key = succ->key;
+                root->data = succ->data;
+                root->right =
+                    node_delete_exact(root->right, succ->key, succ->data);
+            }
+        } else {
+            // Look in both subtrees, since duplicate keys can be anywhere
+            root->left = node_delete_exact(root->left, key, val);
+            root->right = node_delete_exact(root->right, key, val);
+        }
+    }
+
+    // Balance
+    root->height = max(get_height(root->left), get_height(root->right)) + 1;
+    int balance = get_balance(root);
+
+    if (balance > 1 && get_balance(root->left) >= 0)
+        return right_rotate(root);
+    if (balance > 1 && get_balance(root->left) < 0) {
+        root->left = left_rotate(root->left);
+        return right_rotate(root);
+    }
+    if (balance < -1 && get_balance(root->right) <= 0)
+        return left_rotate(root);
+    if (balance < -1 && get_balance(root->right) > 0) {
+        root->right = right_rotate(root->right);
+        return left_rotate(root);
+    }
+
+    return root;
+}
+
+status tree_delete_exact(Tree* tree, size_t key, size_t val)
+{
+    if (!tree || !tree->root)
+        return ERR_NOT_FOUND;
+
+    tree->root = node_delete_exact(tree->root, key, val);
+    return OK;
 }

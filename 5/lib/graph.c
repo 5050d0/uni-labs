@@ -10,8 +10,6 @@ status graph_traverse(Graph* graph, size_t index)
 {
     if (!graph || !graph->vert)
         return ERR;
-    // if (graph->vert[index].type != ENTRANCE)
-    //     return ERR;
 
     queue* queue = queue_new();
     if (!queue)
@@ -111,7 +109,53 @@ Graph* graph_new()
 }
 Graph* graph_load(FILE* file)
 {
+    if (file == NULL)
+        return NULL;
     Graph* graph = graph_new();
+
+    char* line = NULL;
+    size_t len = 0;
+    char* endptr = NULL;
+
+    size_t counter = 0;
+    size_t type;
+    Vec2 coord;
+    while ((getline(&line, &len, file)) != -1) {
+        size_t read = strtoul(line, &endptr, 10);
+        if (endptr == line || (*endptr != '\0' && *endptr != '\n') ||
+            (!isdigit(line[0]))) {
+            free(line);
+            graph_free(graph);
+            return NULL;
+        }
+        switch (counter % 3) {
+        case 0:
+            coord.x = read;
+            break;
+        case 1:
+            coord.y = read;
+            break;
+        case 2:
+            type = read;
+            if (type == EXIT || type == ENTRANCE) {
+                printf("There is type node %lu at %lu %lu\n", type, coord.x,
+                       coord.y);
+            }
+            if (graph_add_coord(graph, type, coord) != OK) {
+                free(line);
+                graph_free(graph);
+                return NULL;
+            }
+            break;
+        }
+        counter++;
+    }
+    free(line);
+    if (counter % 3 != 0) {
+        graph_free(graph);
+        return NULL;
+    }
+
     return graph;
 }
 
@@ -240,13 +284,18 @@ status graph_draw(Graph* graph)
         printf("Error writing to graph.dot, can't draw the graph!\n");
 
     fprintf(file, "strict graph G {\n");
+    fprintf(file, "  layout=neato;\n");
+    fprintf(file, "  node [shape=circle,width=2, height=2, fixedsize=true];\n");
+
     // fprintf(file, "node [shape=circle];\n");
 
     for (size_t i = 0; i < graph->size; i++) {
         Vertex* vert = graph->vert + i;
         if (vert->type != DELETED) {
-            fprintf(file, "%lu [label=\"%s\\n coords:%lu %lu\"]\n", i,
-                    a[vert->type], vert->coord.x, vert->coord.y);
+            fprintf(file,
+                    "%lu [label=\"%s\\n coords:%lu %lu\" pos=\"%lu,%lu!\"]\n",
+                    i, a[vert->type], vert->coord.x, vert->coord.y,
+                    vert->coord.x * 2, vert->coord.y * 2);
 
             for (AList* j = vert->adj; j; j = j->next) {
                 fprintf(file, "%lu--%lu\n", i, j->index);
@@ -257,7 +306,7 @@ status graph_draw(Graph* graph)
     fprintf(file, "}\n");
     fclose(file);
 
-    system("dot -Tpng graph.dot -o graph.png");
+    system("neato -Tpng graph.dot -o graph.png");
     system("viu graph.png");
 
     return OK;
@@ -274,21 +323,20 @@ status graph_draw_path(Graph* graph, Path* path)
         printf("Error writing to graph.dot, can't draw the graph!\n");
 
     fprintf(file, "strict graph G {\n");
-    // fprintf(file, "node [shape=circle];\n");
+    fprintf(file, "  layout=neato;\n");
+    fprintf(file, "  node [shape=circle,width=2, height=2, fixedsize=true];\n");
 
     for (size_t i = 0; i < graph->size; i++) {
         Vertex* vert = graph->vert + i;
         if (vert->type != DELETED) {
-            if (tree_find(path->tree, i)) {
-                fprintf(file,
-                        "%lu [label=\"%s\\n coords:%lu %lu\", color=red]\n", i,
-                        a[vert->type], vert->coord.x, vert->coord.y);
-            } else {
-                fprintf(file, "%lu [label=\"%s\\n coords:%lu %lu\"]\n", i,
-                        a[vert->type], vert->coord.x, vert->coord.y);
-            }
+            const char* color = tree_find(path->tree, i) ? "red" : "black";
+            fprintf(
+                file,
+                "  %lu [label=\"%s\\ncoords:%lu %lu\", pos=\"%lu,%lu!\", color=%s];\n",
+                i, a[vert->type], vert->coord.x, vert->coord.y,
+                vert->coord.x * 2, vert->coord.y * 2, color);
             for (AList* j = vert->adj; j; j = j->next) {
-                fprintf(file, "%lu--%lu\n", i, j->index);
+                fprintf(file, "  %lu -- %lu;\n", i, j->index);
             }
         }
     }
@@ -296,7 +344,7 @@ status graph_draw_path(Graph* graph, Path* path)
     fprintf(file, "}\n");
     fclose(file);
 
-    system("dot -Tpng graph.dot -o graph.png");
+    system("neato -Tpng graph.dot -o graph.png");
     system("viu graph.png");
 
     return OK;
@@ -383,8 +431,6 @@ status graph_print(Graph* graph)
 
 Path* graph_path(Graph* graph, Vec2 from, Vec2 to)
 {
-    Tree* tree = tree_new();
-
     size_t from_index = graph_get_vert_coord(graph, from);
     size_t to_index = graph_get_vert_coord(graph, to);
     if (from_index == (size_t)-1 || to_index == (size_t)-1 ||
@@ -399,12 +445,13 @@ Path* graph_path(Graph* graph, Vec2 from, Vec2 to)
         d[i] = -1;
 
     d[from_index] = 0;
+    Tree* tree = tree_new();
     tree_insert(tree, 0, from_index);
     while (tree->root) {
         tree_node* curr_node = tree_find_min(tree);
         size_t cur_d = curr_node->key;
         size_t v = curr_node->data;
-        tree_delete(tree, cur_d);
+        tree_delete_exact(tree, cur_d, v);
 
         if (cur_d > d[v])
             continue;
@@ -444,9 +491,6 @@ Path* graph_path(Graph* graph, Vec2 from, Vec2 to)
 }
 status graph_mod(Graph* graph)
 {
-    // size_t current = graph_get_vert_coord(graph, from);
-    // size_t endindex = graph_get_vert_coord(graph, to);
-
     for (size_t i = 0; i < graph->size; i++) {
         Vertex* vert = graph->vert + i;
         size_t len = 0;

@@ -23,3 +23,4 @@ tree_node* tree_find_min(Tree* tree);
 status tree_print_traverse(Tree*, size_t);
 
 void tree_free(Tree*);
+status tree_delete_exact(Tree* tree, size_t key, size_t val);
