@@ -285,17 +285,31 @@ status graph_draw(Graph* graph)
 
     fprintf(file, "strict graph G {\n");
     fprintf(file, "  layout=neato;\n");
-    fprintf(file, "  node [shape=circle,width=2, height=2, fixedsize=true];\n");
+    fprintf(file,
+            "  node [shape=circle,width=1.5, height=1.5, fixedsize=true];\n");
 
     // fprintf(file, "node [shape=circle];\n");
 
     for (size_t i = 0; i < graph->size; i++) {
         Vertex* vert = graph->vert + i;
         if (vert->type != DELETED) {
-            fprintf(file,
-                    "%lu [label=\"%s\\n coords:%lu %lu\" pos=\"%lu,%lu!\"]\n",
-                    i, a[vert->type], vert->coord.x, vert->coord.y,
-                    vert->coord.x * 2, vert->coord.y * 2);
+            char* bgcolor = "red";
+            switch (vert->type) {
+            case ENTRANCE:
+                bgcolor = "blue";
+                break;
+            case NORMAL:
+                bgcolor = "white";
+                break;
+            case EXIT:
+                bgcolor = "green";
+                break;
+            }
+            fprintf(
+                file,
+                "  %lu [label=\"%s\\ncoords:%lu %lu\" pos=\"%lu,%lu!\" fillcolor=%s style=filled];\n",
+                i, a[vert->type], vert->coord.x, vert->coord.y,
+                vert->coord.x * 2, vert->coord.y * 2, bgcolor);
 
             for (AList* j = vert->adj; j; j = j->next) {
                 fprintf(file, "%lu--%lu\n", i, j->index);
@@ -324,17 +338,32 @@ status graph_draw_path(Graph* graph, Path* path)
 
     fprintf(file, "strict graph G {\n");
     fprintf(file, "  layout=neato;\n");
-    fprintf(file, "  node [shape=circle,width=2, height=2, fixedsize=true];\n");
+    fprintf(file,
+            "  node [shape=circle,width=1.5, height=1.5, fixedsize=true];\n");
 
     for (size_t i = 0; i < graph->size; i++) {
         Vertex* vert = graph->vert + i;
         if (vert->type != DELETED) {
-            const char* color = tree_find(path->tree, i) ? "red" : "black";
+            char* bgcolor = "red";
+            switch (vert->type) {
+            case ENTRANCE:
+                bgcolor = "blue";
+                break;
+            case NORMAL:
+                bgcolor = "white";
+                break;
+            case EXIT:
+                bgcolor = "green";
+                break;
+            }
+            if (bgcolor[0] == 'w')
+                bgcolor = tree_find(path->tree, i) ? "red" : bgcolor;
+
             fprintf(
                 file,
-                "  %lu [label=\"%s\\ncoords:%lu %lu\", pos=\"%lu,%lu!\", color=%s];\n",
+                "  %lu [label=\"%s\\ncoords:%lu %lu\" pos=\"%lu,%lu!\" fillcolor=%s style=filled];\n",
                 i, a[vert->type], vert->coord.x, vert->coord.y,
-                vert->coord.x * 2, vert->coord.y * 2, color);
+                vert->coord.x * 2, vert->coord.y * 2, bgcolor);
             for (AList* j = vert->adj; j; j = j->next) {
                 fprintf(file, "  %lu -- %lu;\n", i, j->index);
             }

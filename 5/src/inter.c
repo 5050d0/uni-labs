@@ -130,6 +130,15 @@ status inter_graph_find_path(Graph* graph)
     printf("y:");
     if (get_size_t(&ent.y) != OK)
         return ERR;
+    size_t index = graph_get_vert_coord(graph, ent);
+    if (index == (size_t)-1) {
+        printf("There is no vertex on the coords!\n");
+        return OK;
+    } else if (graph->vert[index].type != ENTRANCE) {
+        printf("The vertex is not an entrance!\n");
+        return OK;
+    }
+
     Vec2 ext;
     printf("Enter the coords of the exit:\nx:");
     if (get_size_t(&ext.x) != OK)
@@ -137,6 +146,14 @@ status inter_graph_find_path(Graph* graph)
     printf("y:");
     if (get_size_t(&ext.y) != OK)
         return ERR;
+    index = graph_get_vert_coord(graph, ext);
+    if (index == (size_t)-1) {
+        printf("There is no vertex on the coords!\n");
+        return OK;
+    } else if (graph->vert[index].type != EXIT) {
+        printf("The vertex is not an exit!\n");
+        return OK;
+    }
 
     Path* path = graph_path(graph, ent, ext);
     if (path) {
