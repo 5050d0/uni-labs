@@ -1,0 +1,29 @@
+\section{Трассировка}
+
+\begin{table}[H]
+  \centering
+  \begin{tabular}{|| c | c | c | c | c ||}
+    \hline
+    word & wordlen & left & right & result \\
+    \hline\hline
+      Was & 3 & 4  & 23 & was \\
+      \hline
+      it & 2 & 7  & 19 & was It \\
+      \hline
+      a & 1 & 9  & 18 & was It a \\ 
+      \hline
+      car & 3 & 13  & 13 & was It a car \\
+      \hline
+      or & 2 & 16  & 10 & was It a car or \\
+      \hline
+      a & 1 & 18  & 9 & was It a car or a \\
+      \hline
+      cat & 3 & 22  & 4 & was It a car or a cat \\
+      \hline
+      I & 1 & 24  & 3 & was It a car or a cat i \\
+      \hline
+      saw & 3 & 28  & -1 & was It a car or a cat i saW \\
+    \hline
+  \end{tabular}
+  \caption{Трассировка функции индивидуального задания}
+\end{table}

@@ -1,0 +1,42 @@
+\section{Трассировка}
+
+\begin{table}[H]
+  \centering
+  \begin{tabular}{|| c | c | c | c ||}
+    \hline
+     n & k & delta & summ \\
+    \hline\hline
+      1 & 1.96000 &  0.16333 & 1.16333 \\
+      \hline
+      2 & 1.96000 &  0.04268 & 1.20602 \\
+      \hline
+      3 & 1.96000 &  0.01345 & 1.21946 \\
+      \hline
+      4 & 1.96000 &  0.00469 & 1.22415 \\
+    \hline
+  \end{tabular}
+  \caption{Трассировка функции \texttt{ryad(5, 0.7)} первой программы}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \begin{tabular}{|| c | c | c | c | c ||}
+    \hline
+     n & k & delta & prcision & summ \\
+    \hline\hline
+      1 & 1.96000 &  0.16333 & 0.00100 & 1.16333 \\
+      \hline
+      2 & 1.96000 &  0.04268 & 0.00100 & 1.20602 \\
+      \hline
+      3 & 1.96000 &  0.01345 & 0.00100 & 1.21946 \\
+      \hline
+      4 & 1.96000 &  0.00469 & 0.00100 & 1.22415 \\
+      \hline
+      5 & 1.96000 &  0.00174 & 0.00100 & 1.22589 \\
+      \hline
+      6 & 1.96000 &  0.00067 & 0.00100 & 1.22656 \\
+    \hline
+  \end{tabular}
+  \caption{Трассировка функции \texttt{ryad\_precise(0.001, 0.7)} первой программы}
+\end{table}
+

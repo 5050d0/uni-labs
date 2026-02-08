@@ -1,0 +1,54 @@
+
+FLAGS_BASE = -Wpedantic -Wall -Wextra
+FLAGS_DEBUG = -g -O0 -Ddebug
+FLAGS_RELEASE = -O3 -DNDEBUG
+FLAGS_MY = -Dmy_funcs
+FLAGS_SPEED = -Dspeedtest
+NEED_FOR_BIN =  main.o libreadwline.a
+NEED_FOR_MY = libmywchar.a
+BIN_CMD = 	gcc -o runprog.a main.o -L. -lreadwline
+error:
+	@echo Choose one of the build targets: debug, release, my_debug, my_release
+
+
+
+debug: FLAGS = $(FLAGS_BASE) $(FLAGS_DEBUG)
+release: FLAGS = $(FLAGS_BASE) $(FLAGS_RELEASE)
+my_debug: FLAGS = $(FLAGS_BASE) $(FLAGS_DEBUG) $(FLAGS_MY)
+my_release: FLAGS = $(FLAGS_BASE) $(FLAGS_RELEASE) $(FLAGS_MY)
+
+speedtest: FLAGS = $(FLAGS_BASE) $(FLAGS_RELEASE) $(FLAGS_SPEED)
+my_speedtest: FLAGS = $(FLAGS_BASE) $(FLAGS_RELEASE) $(FLAGS_MY) $(FLAGS_SPEED)
+
+debug: $(NEED_FOR_BIN)
+	$(BIN_CMD) $(FLAGS) 
+release: $(NEED_FOR_BIN)
+	$(BIN_CMD) $(FLAGS)
+my_debug: $(NEED_FOR_BIN) $(NEED_FOR_MY)
+	$(BIN_CMD) $(FLAGS) $(FLAGS_MY) -lmywchar
+my_release: $(NEED_FOR_BIN) $(NEED_FOR_MY)
+	$(BIN_CMD) $(FLAGS) $(FLAGS_MY) -lmywchar
+
+my_speedtest: $(NEED_FOR_BIN) $(NEED_FOR_MY)
+	$(BIN_CMD) $(FLAGS) $(FLAGS_MY) -lmywchar
+speedtest: $(NEED_FOR_BIN)
+	$(BIN_CMD) $(FLAGS)
+
+main.o: main.c
+	gcc -c main.c $(FLAGS)
+
+
+libs: libreadwline.a libmywchar.a
+	
+libreadwline.a: readwline.o
+	ar rcs libreadwline.a readwline.o
+readwline.o: readwline.h readwline.c
+	gcc -c -shared -fPIC readwline.c $(FLAGS)
+	
+libmywchar.a: mywchar.o
+	ar rcs libmywchar.a mywchar.o
+mywchar.o: mywchar.c mywchar.h
+	gcc -c -shared -fPIC mywchar.c $(FLAGS)
+
+clean:
+	rm *.o runprog.a *.so
